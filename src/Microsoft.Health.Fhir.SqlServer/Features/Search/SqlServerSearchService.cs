@@ -2440,6 +2440,7 @@ namespace Microsoft.Health.Fhir.SqlServer.Features.Search
                 .AcceptVisitor(_chainFlatteningRewriter)
                 .AcceptVisitor(ResourceColumnPredicatePushdownRewriter.Instance)
                 .AcceptVisitor(DateTimeBoundedRangeRewriter.Instance)
+                .AcceptVisitor(TokenCodeCharacterValidationRewriter.Instance)
                 .AcceptVisitor(
                     (SqlExpressionRewriterWithInitialContext<object>)(_schemaInformation.Current >= SchemaVersionConstants.PartitionedTables
                         ? StringOverflowRewriter.Instance
