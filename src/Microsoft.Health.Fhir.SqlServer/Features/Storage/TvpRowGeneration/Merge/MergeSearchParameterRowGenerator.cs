@@ -5,7 +5,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading;
 using EnsureThat;
 using Microsoft.Health.Fhir.Core.Features.Search;
@@ -22,7 +21,6 @@ namespace Microsoft.Health.Fhir.SqlServer.Features.Storage.TvpRowGeneration
         // Generated structs have no custom hashing. Full-field comparers avoid quadratic chains
         // when many distinct search rows share the resource type at the start of the struct.
         private readonly IEqualityComparer<TRow> _rowComparer;
-        private readonly bool _isConvertSearchValueOverridden;
         private bool _isInitialized;
 
         protected MergeSearchParameterRowGenerator(SqlServerFhirModel model, SearchParameterToSearchValueTypeMap searchParameterTypeMap, IEqualityComparer<TRow> rowComparer = null)
@@ -33,7 +31,6 @@ namespace Microsoft.Health.Fhir.SqlServer.Features.Storage.TvpRowGeneration
             Model = model;
             _searchParameterTypeMap = searchParameterTypeMap;
             _rowComparer = rowComparer;
-            _isConvertSearchValueOverridden = GetType().GetMethod(nameof(ConvertSearchValue), BindingFlags.Instance | BindingFlags.NonPublic).DeclaringType != typeof(SearchParameterRowGenerator<TSearchValue, TRow>);
         }
 
         protected SqlServerFhirModel Model { get; }
@@ -42,33 +39,38 @@ namespace Microsoft.Health.Fhir.SqlServer.Features.Storage.TvpRowGeneration
         {
             EnsureInitialized();
 
+            var resultsForDedupping = new HashSet<TRow>(_rowComparer);
+
             foreach (var merge in resources.Where(_ => !_.ResourceWrapper.IsHistory)) // only current
             {
-                var typeId = Model.GetResourceTypeId(merge.ResourceWrapper.ResourceTypeName);
-                var resourceMetadata = new ResourceMetadata(
-                        merge.ResourceWrapper.CompartmentIndices,
-                        merge.ResourceWrapper.SearchIndices?.Where(e => e.SearchParameter.VectorConfig == null).ToLookup(e => _searchParameterTypeMap.GetSearchValueType(e)),
-                        merge.ResourceWrapper.LastModifiedClaims);
-
-                var resultsForDedupping = new HashSet<TRow>(_rowComparer);
-
-                foreach (SearchIndexEntry v in resourceMetadata.GetSearchIndexEntriesByType(typeof(TSearchValue)))
+                if (merge.ResourceWrapper.SearchIndices == null)
                 {
-                    short searchParamId = Model.GetSearchParamId(v.SearchParameter.Url);
+                    continue;
+                }
 
-                    if (!_isConvertSearchValueOverridden)
+                resultsForDedupping.Clear();
+                var typeId = Model.GetResourceTypeId(merge.ResourceWrapper.ResourceTypeName);
+
+                foreach (SearchIndexEntry v in merge.ResourceWrapper.SearchIndices)
+                {
+                    if (v.SearchParameter.VectorConfig != null || _searchParameterTypeMap.GetSearchValueType(v) != typeof(TSearchValue))
                     {
-                        var searchValue = (TSearchValue)v.Value;
+                        continue;
+                    }
 
-                        // save an array allocation
-                        if (TryGenerateRow(typeId, merge.ResourceWrapper.ResourceSurrogateId, searchParamId, searchValue, resultsForDedupping, out TRow row))
+                    short searchParamId = Model.GetSearchParamId(v.SearchParameter.Url);
+                    IEnumerable<TSearchValue> expandedValues = ExpandSearchValue(v);
+
+                    if (expandedValues == null)
+                    {
+                        if (TryGenerateRow(typeId, merge.ResourceWrapper.ResourceSurrogateId, searchParamId, (TSearchValue)v.Value, resultsForDedupping, out TRow row))
                         {
                             yield return row;
                         }
                     }
                     else
                     {
-                        foreach (var searchValue in ConvertSearchValue(v))
+                        foreach (var searchValue in expandedValues)
                         {
                             if (TryGenerateRow(typeId, merge.ResourceWrapper.ResourceSurrogateId, searchParamId, searchValue, resultsForDedupping, out TRow row))
                             {
@@ -92,7 +94,14 @@ namespace Microsoft.Health.Fhir.SqlServer.Features.Storage.TvpRowGeneration
             Volatile.Write(ref _isInitialized, true);
         }
 
-        protected virtual IEnumerable<TSearchValue> ConvertSearchValue(SearchIndexEntry entry) => new[] { (TSearchValue)entry.Value };
+        /// <summary>
+        /// Expands a single <see cref="SearchIndexEntry"/> into multiple typed search values when
+        /// needed (for example, composite search parameters). Returning <see langword="null"/> uses
+        /// the single-value fast path without allocating an enumerable.
+        /// </summary>
+        /// <param name="entry">The search index entry to expand.</param>
+        /// <returns>The expanded search values, or <see langword="null"/> to use <see cref="SearchIndexEntry.Value"/> directly.</returns>
+        protected virtual IEnumerable<TSearchValue> ExpandSearchValue(SearchIndexEntry entry) => null;
 
         protected virtual void Initialize()
         {

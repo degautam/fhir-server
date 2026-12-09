@@ -26,7 +26,7 @@ namespace Microsoft.Health.Fhir.SqlServer.Features.Storage.TvpRowGeneration
         {
         }
 
-        protected override IEnumerable<TSearchValue> ConvertSearchValue(SearchIndexEntry entry)
+        protected override IEnumerable<TSearchValue> ExpandSearchValue(SearchIndexEntry entry)
         {
             var compositeSearchValue = (CompositeSearchValue)entry.Value;
 
