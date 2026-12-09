@@ -6,6 +6,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Azure;
 using Azure.Storage.Blobs;
@@ -269,13 +270,162 @@ namespace Microsoft.Health.Fhir.Azure.UnitTests.IntegrationDataStore
             Assert.Equal(10, bytesRead);
         }
 
+        [Fact]
+        public void GivenMultiBlockBlob_WhenReadingToEofWithNonZeroOffset_ThenGetPropertiesCalledOnceAndPositionTracksBytesRead()
+        {
+            // Arrange
+            byte[] blobData = new byte[250];
+            for (int i = 0; i < blobData.Length; i++)
+            {
+                blobData[i] = (byte)(i % 251);
+            }
+
+            SetupBlobClient(blobData);
+            Func<Task<BlobClient>> blobClientFactory = () => Task.FromResult(_blobClient);
+            using var stream = new AzureBlobSourceStream(blobClientFactory, 0, _logger)
+            {
+                BlockBufferSize = 32,
+                ConcurrentCount = 3,
+            };
+
+            byte[] scratch = new byte[40];
+            using var actual = new MemoryStream();
+
+            // Act
+            int bytesRead;
+            while ((bytesRead = stream.Read(scratch, offset: 7, count: 20)) > 0)
+            {
+                actual.Write(scratch, 7, bytesRead);
+            }
+
+            int postEofRead = stream.Read(scratch, offset: 0, count: 10);
+
+            // Assert
+            Assert.Equal(0, postEofRead);
+            Assert.Equal(blobData, actual.ToArray());
+            Assert.Equal(blobData.Length, stream.Position);
+            _blobClient.ReceivedWithAnyArgs(1).GetProperties(default, default);
+        }
+
+        [Fact]
+        public void GivenForbiddenBlob_WhenReading_ThenThrowsRequestFailedExceptionWithoutRetrying()
+        {
+            // Arrange
+            _blobClient.GetProperties(default, default).ThrowsForAnyArgs(new RequestFailedException(403, "Forbidden"));
+            Func<Task<BlobClient>> blobClientFactory = () => Task.FromResult(_blobClient);
+            using var stream = new AzureBlobSourceStream(blobClientFactory, 0, _logger);
+            byte[] buffer = new byte[16];
+
+            // Act & Assert
+            var exception = Assert.Throws<RequestFailedException>(() => stream.Read(buffer, 0, buffer.Length));
+            Assert.Equal(403, exception.Status);
+            _blobClient.ReceivedWithAnyArgs(1).GetProperties(default, default);
+        }
+
+        [Fact]
+        public void GivenDownloadFailsWithException_WhenReading_ThenThrowsUnwrappedException()
+        {
+            // Arrange
+            var blobProperties = BlobsModelFactory.BlobProperties(contentLength: 100);
+            _blobClient.GetProperties(default, default).ReturnsForAnyArgs(Response.FromValue(blobProperties, Substitute.For<Response>()));
+            _blobClient.DownloadStreamingAsync(Arg.Any<BlobDownloadOptions>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromException<Response<BlobDownloadStreamingResult>>(new InvalidOperationException("Download failed")));
+
+            Func<Task<BlobClient>> blobClientFactory = () => Task.FromResult(_blobClient);
+            using var stream = new AzureBlobSourceStream(blobClientFactory, 0, _logger);
+            byte[] buffer = new byte[16];
+
+            // Act & Assert
+            Assert.Throws<InvalidOperationException>(() => stream.Read(buffer, 0, buffer.Length));
+        }
+
+        [Fact]
+        public void GivenCanceledToken_WhenReading_ThenThrowsOperationCanceledExceptionWithoutCallingFactory()
+        {
+            // Arrange
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            bool factoryCalled = false;
+            Func<Task<BlobClient>> blobClientFactory = () =>
+            {
+                factoryCalled = true;
+                return Task.FromResult(_blobClient);
+            };
+
+            using var stream = new AzureBlobSourceStream(blobClientFactory, 0, _logger, cts.Token);
+            byte[] buffer = new byte[16];
+
+            // Act & Assert
+            Assert.Throws<OperationCanceledException>(() => stream.Read(buffer, 0, buffer.Length));
+            Assert.False(factoryCalled);
+        }
+
+        [Fact]
+        public async Task GivenInFlightDownload_WhenDisposed_ThenCancelsInFlightAndSubsequentReadThrowsObjectDisposedException()
+        {
+            // Arrange
+            var blobProperties = BlobsModelFactory.BlobProperties(contentLength: 30);
+            _blobClient.GetProperties(default, default).ReturnsForAnyArgs(Response.FromValue(blobProperties, Substitute.For<Response>()));
+
+            var secondBlockStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var secondBlockCanceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var firstBlockResponseStream = new MemoryStream(new byte[10]);
+
+            _blobClient.DownloadStreamingAsync(Arg.Any<BlobDownloadOptions>(), Arg.Any<CancellationToken>())
+                .Returns(async callInfo =>
+                {
+                    var options = callInfo.ArgAt<BlobDownloadOptions>(0);
+                    var ct = callInfo.ArgAt<CancellationToken>(1);
+                    if (options.Range.Offset == 0)
+                    {
+                        var result = BlobsModelFactory.BlobDownloadStreamingResult(content: firstBlockResponseStream);
+                        return Response.FromValue(result, Substitute.For<Response>());
+                    }
+
+                    secondBlockStarted.TrySetResult();
+                    try
+                    {
+                        await Task.Delay(Timeout.Infinite, ct);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        secondBlockCanceled.TrySetResult();
+                        throw;
+                    }
+
+                    throw new InvalidOperationException("Unreachable");
+                });
+
+            Func<Task<BlobClient>> blobClientFactory = () => Task.FromResult(_blobClient);
+            using var stream = new AzureBlobSourceStream(blobClientFactory, 0, _logger)
+            {
+                BlockBufferSize = 10,
+                ConcurrentCount = 2,
+            };
+
+            byte[] buffer = new byte[5];
+            int bytesRead = stream.Read(buffer, 0, buffer.Length);
+            Assert.Equal(5, bytesRead);
+            Assert.False(firstBlockResponseStream.CanRead);
+            await secondBlockStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+            // Act
+            stream.Dispose();
+            stream.Dispose();
+
+            // Assert
+            await secondBlockCanceled.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Throws<ObjectDisposedException>(() => stream.Read(buffer, 0, buffer.Length));
+        }
+
         private void SetupBlobClient(byte[] blobData)
         {
             var blobProperties = BlobsModelFactory.BlobProperties(contentLength: blobData.Length);
             var propertiesResponse = Response.FromValue(blobProperties, Substitute.For<Response>());
             _blobClient.GetProperties(default, default).ReturnsForAnyArgs(propertiesResponse);
 
-            _blobClient.DownloadStreamingAsync(Arg.Any<BlobDownloadOptions>(), default)
+            _blobClient.DownloadStreamingAsync(Arg.Any<BlobDownloadOptions>(), Arg.Any<CancellationToken>())
                 .Returns(callInfo =>
                 {
                     var options = callInfo.ArgAt<BlobDownloadOptions>(0);

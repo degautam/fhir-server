@@ -546,6 +546,24 @@ namespace Microsoft.Health.Fhir.Azure.UnitTests.IntegrationDataStore
             await Assert.ThrowsAsync<ArgumentNullException>(() => client.TryReleaseLeaseAsync(null, "leaseId", CancellationToken.None));
         }
 
+        [Fact]
+        public void GivenCanceledToken_WhenDownloadingResource_ThenReturnedStreamHonorsCancellation()
+        {
+            // Arrange
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            var client = new AzureBlobIntegrationDataStoreClient(_clientInitializer, _configuration, _logger);
+            var uri = new Uri("https://test.blob.core.windows.net/container/blob");
+
+            // Act
+            using Stream stream = client.DownloadResource(uri, 0, cts.Token);
+
+            // Assert
+            Assert.Throws<OperationCanceledException>(() => stream.Read(new byte[16], 0, 16));
+            _clientInitializer.DidNotReceiveWithAnyArgs().GetAuthorizedBlobClientAsync(default);
+        }
+
         private static IIntegrationDataStoreClientInitializer GetClientInitializer()
         {
             return new AzureConnectionStringClientInitializerV2(GetIntegrationDataStoreConfigurationOption(), new NullLogger<AzureConnectionStringClientInitializerV2>());
