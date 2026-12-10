@@ -1,0 +1,16 @@
+# Runtime-only image for local Azure Local validation.
+# The application is published on the host first (dotnet publish), so the build needs no package
+# restore inside a container. Build context: the publish output folder.
+# The floating 11.0 tag matches the runtime patch of the host SDK that published the app; the
+# publish output pins its exact runtime version (applyPatches is false).
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-azurelinux4.0-distroless-extra
+
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
+    ASPNETCORE_URLS=http://+:8080
+
+WORKDIR /app
+COPY . .
+
+USER app
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Microsoft.Health.Fhir.R4.Web.dll"]
