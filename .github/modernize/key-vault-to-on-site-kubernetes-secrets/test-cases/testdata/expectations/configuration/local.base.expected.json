@@ -1,0 +1,20 @@
+{
+  "description": "Expected state after composing the host with configuration/local.base.env.json (TC-R4WEB-001) and with the empty command-line endpoint from configuration/endpoint-gate.cases.json (TC-R4WEB-002). The state is identical for both.",
+  "configuration": {
+    "KeyVault:Endpoint": { "isNullOrEmpty": true },
+    "DataStore": "SqlServer",
+    "SqlServer:ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_local_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-LOCAL-SQL-V1",
+    "FhirServer:Operations:Export:StorageAccountConnection": "BASELINE-SENTINEL-LOCAL-EXPORT-V1"
+  },
+  "boundOptions": {
+    "IOptions<ExportJobConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-LOCAL-EXPORT-V1",
+    "IOptions<SqlServerDataStoreConfiguration>.Value.ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_local_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-LOCAL-SQL-V1",
+    "IFhirRuntimeConfiguration": "AzureHealthDataServicesRuntimeConfiguration (SQL Server selected)"
+  },
+  "boundaries": {
+    "vaultConfigurationProviders": 0,
+    "vaultClientsConstructed": 0,
+    "azureCredentialsConstructed": 0,
+    "outboundRequests": 0
+  }
+}

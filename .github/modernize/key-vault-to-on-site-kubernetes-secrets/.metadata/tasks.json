@@ -1,0 +1,54 @@
+{
+  "$schema": "file:///C:/Users/degautam/.copilot/installed-plugins/github-copilot-modernization/github-copilot-modernization/skills/create-modernization-plan/tasks-schema.json",
+  "description": "R4-only Azure Key Vault to on-site Kubernetes Secrets code port, preserving Azure support; mocked baseline and integration verification only. Planning artifacts, not execution approval.",
+  "tasks": [
+    {
+      "id": "001-setupBaseline",
+      "type": "setupBaseline",
+      "description": "Freeze the R4 secrets configuration baseline and mocked dependency strategy",
+      "reason": "Preserve the pre-migration Azure contract and freeze test intent independently of the new implementation.",
+      "requirements": "Before any live source edit, materialize an immutable snapshot of src and record the source identity, staged/unstaged state, root build inputs and relevant test fixtures. Operate on the snapshot thereafter; baseline analysis may run in parallel with the transform after snapshot materialization. Build successfully before writing executable tests. Capture frozen test-cases, synthetic testdata and an infra-decision-table for Azure/local secrets configuration, existing precedence, dictionary expansion, conditional secret requirements, startup validation, restart rotation and the affected R4 host/HTTP contract. Explicitly classify every external dependency as mocked, including Key Vault/credential/transport, SQL/Cosmos, storage, identity discovery and telemetry when reached. Retain real configuration composition, binding, validation and authentication/authorization in the test scope. Do not provision resources, use real credentials, contact Azure or run containers/emulators. Record pre-existing build/test failures and all commands/results without claiming new local behavior already exists. Follow AGENTS.md and all six rulebook documents. Freeze the bundle for unchanged reuse by 003-integrationTest.",
+      "snapshotFolder": "src",
+      "dependencies": [],
+      "status": "success",
+      "taskSummary": "Snapshot of src at 187e20d7 (src tree 191cba71, clean, SHA-256 verified 3257/3257 files) plus root build inputs and R4/shared test fixtures, taken before analysis; the baseline was built only from that snapshot. Snapshot builds (R4 Web, R4 Web/API/Core/Azure unit tests, R4 integration project; Release, -warnaserror) passed with 0 warnings and 0 errors. Existing affected tests: 1995 passed, 0 failed, 0 skipped; no pre-existing failures. Offline startup probes P1-P5 recorded current behavior; no Azure contact. Frozen bundle in test-cases/ (47 files): test-cases.md with 34 cases TC-R4WEB-001..034 (32 existing-behavior, 2 new-contract; 22 local, 9 Azure, 2 endpoint-gate, 1 cross-branch; HTTP 401/403/200 contract with real authN/authZ), 45 synthetic testdata files, and infra-decision-table.md with mode mock and all 10 external dependencies mocked. Mechanical freeze gate: 0 errors. Consistency 0/0/0 and completeness 0 issues. The CVE tool was unreachable (fetch failed), so CVE status is unverified; no dependency changed. The cases are specifications only and were not executed here. Details: 001-setupBaseline/baseline-summary.md."
+    },
+    {
+      "id": "002-transform-key-vault-to-on-site-kubernetes-secrets",
+      "type": "transform",
+      "description": "Migrate Azure Key Vault to Kubernetes Secrets created on site for Azure Local, retaining Azure support",
+      "reason": "Allow R4 secret consumption without Azure connectivity while preserving the existing Azure implementation.",
+      "requirements": "Follow project skill azure-key-vault-to-secret-store-extension using its generated-on-site variant and the repository rulebook. Limit the port to R4 Web and the shared code required for secret consumption; keep shared code building for R4B/R5/STU3 without configuring their local hosts. The current Program.cs already gates AddAzureKeyVault on KeyVault:Endpoint: retain useful existing behavior and make only necessary changes. Preserve Azure committed defaults, packages, system-assigned identity behavior, source ordering, Key Vault secret-name mapping and development-auth configuration ordering. With KeyVault:Endpoint unset on the local secrets path, consume the existing setting names through environment variables injected from on-site Kubernetes Secrets, retaining __ nesting and dictionary expansion. Do not construct any Key Vault provider/client or managed identity credential on that branch, including missing-secret failures, and never fall back to Azure. Validate required secret-backed settings for enabled in-scope consumers at startup with setting names only; preserve optional/disabled-consumer and Azure/development behavior. Inventory names, consumers, conditional requiredness, existing Key Vault mappings where known, local environment mappings and rotation behavior without accessing a live vault or recording values. Use startup-read environment delivery; document platform-owned on-site generation/rotation and a workload restart to consume new values. Do not install or configure the Secret Store extension or create manifests, scripts, infrastructure, deployment or containerization. Do not migrate other dependencies, change FHIR/SMART behavior, disable authentication/authorization, upgrade frameworks or remediate CVEs. Record unsupported Key Vault key operations if found as gaps. Document other rulebook local prerequisites as deferred, not completed. Build successfully before adding focused xUnit/NSubstitute unit tests for the changed boundary, retain all existing tests, and add only minimal necessary test seams and project/shared includes.",
+      "skills": [
+        {
+          "name": "azure-key-vault-to-secret-store-extension",
+          "location": "project"
+        }
+      ],
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "id": "003-integrationTest",
+      "type": "integrationTest",
+      "description": "Build integration tests for migrated Azure services and run post-migration verification",
+      "reason": "Verify real R4 configuration and host wiring against frozen contracts without cloud, cluster or database dependencies.",
+      "requirements": "Consume 001-setupBaseline's frozen test-cases, synthetic testdata and infra-decision-table unchanged after 002 completes. Follow AGENTS.md: build successfully before writing executable tests; use xUnit, NSubstitute, Arrange-Act-Assert and repository MTP conventions. Add focused, independently selectable mocked integration tests for the R4 production configuration pipeline, consumer/options binding and startup validation, plus an in-process R4 HTTP smoke/regression for affected host wiring with actual authentication/authorization retained. Mock only external boundaries, not the secrets-selection/configuration logic or auth handlers. Prove unset/empty endpoint environment reads and __ nesting, dictionary expansion, no local vault provider/client or credential construction, zero outbound Azure requests, required-setting failure without value leakage or fallback, disabled-consumer compatibility, invalid configuration failure, restarted environment-value consumption, and isolated/restored environment state. Exercise the Azure endpoint-configured branch using substituted external transport/credential boundaries and synthetic secret responses; assert existing provider selection, name mapping and precedence. Do not use existing external-service E2E fixtures unchanged. Tag new mocked integration cases Category=SecretsConfiguration and assert a nonzero selected-test count. Run the full solution Release build with warnings as errors, existing affected unit tests, new unit tests and the focused R4 mocked integration tests; if shared tests are added run them for importing hosts without claiming local-host support. Record commands, counts and results, inspect local secrets-branch call reachability and ensure Azure defaults and secret-free committed artifacts are preserved. No cloud login, Kubernetes access, real-service provisioning, container/emulator, deployment, CVE scan or unrelated dependency port. Report live Azure Key Vault, actual Kubernetes delivery/rotation, wire compatibility and actual disconnected workload restart as unverified, never as passed from mocks.",
+      "dependencies": [
+        "001-setupBaseline",
+        "002-transform-key-vault-to-on-site-kubernetes-secrets"
+      ]
+    }
+  ],
+  "metadata": {
+    "planName": "key-vault-to-on-site-kubernetes-secrets",
+    "projectName": "Microsoft FHIR Server",
+    "language": "dotnet",
+    "createdAt": "2026-12-10T09:15:24.915+05:30",
+    "version": "1.0"
+  }
+}

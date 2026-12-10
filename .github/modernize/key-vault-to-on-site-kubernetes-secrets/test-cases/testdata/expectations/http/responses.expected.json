@@ -1,0 +1,55 @@
+{
+  "description": "Expected HTTP responses from the in-process R4 host (Production environment, authentication and authorization enabled, production JWT bearer handler, development identity provider disabled). 'challengePrefix' is formed from the configured Authority and Audience by Startup.AddAuthenticationLibrary.",
+  "challengePrefix": "Bearer authorization_uri=\"https://idp.baseline.test\", resource_id=\"https://fhir.baseline.test\", realm=\"https://fhir.baseline.test\"",
+  "responses": {
+    "metadata-200": {
+      "testCases": ["TC-R4WEB-026"],
+      "status": 200,
+      "contentTypeMediaType": "application/fhir+json",
+      "body": { "resourceType": "CapabilityStatement", "fhirVersion": "4.0.1" },
+      "headersAbsent": ["WWW-Authenticate"]
+    },
+    "token-in-query-400": {
+      "testCases": ["TC-R4WEB-027"],
+      "status": 400,
+      "bodyExactText": "Access tokens must not be passed in the URL query string.",
+      "bodyMustNotContain": ["<reader-jwt>", "eyJ"]
+    },
+    "unauthorized-no-token-401": {
+      "testCases": ["TC-R4WEB-028", "TC-R4WEB-033"],
+      "status": 401,
+      "wwwAuthenticate": { "bearerChallengeCount": 1, "valueStartsWith": "challengePrefix" },
+      "contentTypeMediaType": "application/fhir+json",
+      "body": "expectations/http/operationoutcome.unauthorized.json"
+    },
+    "unauthorized-invalid-token-401": {
+      "testCases": ["TC-R4WEB-029", "TC-R4WEB-030"],
+      "status": 401,
+      "wwwAuthenticate": { "bearerChallengeCount": 1, "valueStartsWith": "challengePrefix" },
+      "contentTypeMediaType": "application/fhir+json",
+      "body": "expectations/http/operationoutcome.unauthorized.json"
+    },
+    "forbidden-no-roles-403": {
+      "testCases": ["TC-R4WEB-031"],
+      "status": 403,
+      "contentTypeMediaType": "application/fhir+json",
+      "body": "expectations/http/operationoutcome.forbidden.json"
+    },
+    "patient-001-200": {
+      "testCases": ["TC-R4WEB-032"],
+      "status": 200,
+      "contentTypeMediaType": "application/fhir+json",
+      "etag": "W/\"1\"",
+      "body": "seed-data/patient-baseline-001.json",
+      "bodyComparison": "resourceType, id, meta.versionId, active, name, gender and birthDate equal the seed file; other elements are not compared"
+    },
+    "patient-002-200": {
+      "testCases": ["TC-R4WEB-033"],
+      "status": 200,
+      "contentTypeMediaType": "application/fhir+json",
+      "etag": "W/\"1\"",
+      "body": "seed-data/patient-baseline-002.json",
+      "bodyComparison": "resourceType, id, meta.versionId, active, name (ordinal Unicode equality), gender and birthDate equal the seed file; other elements are not compared"
+    }
+  }
+}

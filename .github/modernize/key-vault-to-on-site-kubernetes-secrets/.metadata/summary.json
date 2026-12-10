@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "taskSummaries": [
+    {
+      "id": "001-setupBaseline",
+      "type": "setupBaseline",
+      "goalStatus": {
+        "totalTestCases": 34,
+        "testCasesFile": ".github/modernize/key-vault-to-on-site-kubernetes-secrets/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Azure-branch cases need a production seam for the vault transport and credential; without one, 003 must report those assertions unverified.",
+        "TC-R4WEB-018/019 are new contracts: the baseline SQL-missing startup error does not name SqlServer:ConnectionString.",
+        "CVE check unverified: the appmod CVE tool failed with a network error; no dependency was changed by this task."
+      ],
+      "followUps": [
+        "002: keep the IsNullOrEmpty endpoint gate (whitespace must fail) and expose testable vault and credential seams.",
+        "003: consume test-cases/ unchanged, add Categories.SecretsConfiguration and assert a non-zero selected-test count.",
+        "Report live Key Vault, Kubernetes Secret delivery/rotation and disconnected restart as unverified."
+      ]
+    }
+  ]
+}

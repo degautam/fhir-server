@@ -1,0 +1,17 @@
+{
+  "description": "Expected state for TC-R4WEB-005 (configuration/local.special-values.env.json). Compare values with ordinal string equality; no trimming or normalization.",
+  "configuration": {
+    "SqlServer:ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_ünïcødé;Encrypt=True;Application Name=BASELINE-SENTINEL-LOCAL-SQL-ÜNÏCØDÉ-✓",
+    "BaselineProbe:QuotesAndEquals": "a=b;c=\"d\";e=='f'",
+    "BaselineProbe:Padded": "  BASELINE-SENTINEL-PADDED  ",
+    "BaselineProbe:Unicode": "Ωmega-日本-✓-é"
+  },
+  "boundOptions": {
+    "IOptions<SqlServerDataStoreConfiguration>.Value.ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_ünïcødé;Encrypt=True;Application Name=BASELINE-SENTINEL-LOCAL-SQL-ÜNÏCØDÉ-✓"
+  },
+  "sectionChildren": {
+    "BaselineProbe:QuotesAndEquals": [],
+    "BaselineProbe:Padded": [],
+    "BaselineProbe:Unicode": []
+  }
+}
