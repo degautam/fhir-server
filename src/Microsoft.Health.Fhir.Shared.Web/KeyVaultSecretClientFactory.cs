@@ -21,9 +21,9 @@ namespace Microsoft.Health.Fhir.Web
 
         /// <summary>
         /// Initializes a new instance of the <see cref="KeyVaultSecretClientFactory"/> class with the default client options.
+        /// No Azure SDK object is created until <see cref="CreateCredential"/> or <see cref="CreateSecretClient"/> is called.
         /// </summary>
         public KeyVaultSecretClientFactory()
-            : this(new SecretClientOptions())
         {
         }
 
@@ -50,7 +50,9 @@ namespace Microsoft.Health.Fhir.Web
             EnsureArg.IsNotNull(vaultUri, nameof(vaultUri));
             EnsureArg.IsNotNull(credential, nameof(credential));
 
-            return new SecretClient(vaultUri, credential, _clientOptions);
+            return _clientOptions == null
+                ? new SecretClient(vaultUri, credential)
+                : new SecretClient(vaultUri, credential, _clientOptions);
         }
     }
 }
