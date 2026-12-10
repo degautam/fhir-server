@@ -18,6 +18,26 @@
         "003: consume test-cases/ unchanged, add Categories.SecretsConfiguration and assert a non-zero selected-test count.",
         "Report live Key Vault, Kubernetes Secret delivery/rotation and disconnected restart as unverified."
       ]
+    },
+    {
+      "id": "003-integrationTest",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 34,
+        "passed": 34,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/key-vault-to-on-site-kubernetes-secrets/test-cases/test-cases.md"
+      },
+      "risks": [
+        "All checks use mocks: live Key Vault, Kubernetes Secret delivery/rotation, wire/site-CA and actual disconnected restart are unverified.",
+        "Test-runner (MTP) telemetry leaves the test process unless opted out; the tripwire attributes it only by the dotnet/testingplatform/ event namespace.",
+        "Solution build still fails the VerifyExactSdkVersion guard in 4 E2E projects (SDK 11.0.101 vs pinned 11.0.100); pre-existing, not fixed."
+      ],
+      "followUps": [
+        "Set TESTINGPLATFORM_TELEMETRY_OPTOUT=1 in CI for fully offline test runs.",
+        "Verify Key Vault and on-site Kubernetes Secret delivery, rotation and restart in a real Azure Local environment.",
+        "Proceed with scope.md step 2 (telemetry port) and the remaining SQL/Blob/identity ports."
+      ]
     }
   ]
 }
