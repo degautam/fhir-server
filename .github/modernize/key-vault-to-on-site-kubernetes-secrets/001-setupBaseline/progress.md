@@ -41,7 +41,7 @@ Session: `f74a67a9-4ad0-4c32-bdc9-5ccee1227f61` · Language: dotnet · Plan: [pl
   - [✅] Completeness Check (0 issues; Key Vault intentionally retained on the Azure path)
   - [✅] Final Build Validation (no source changes since the build)
 - [✅] Final Summary ([baseline-summary.md](baseline-summary.md))
-  - [⌛️] Final Code Commit
+  - [✅] Final Code Commit (`6f0ee5525fcaa65111d66eec5b1ac3b5d4287250`; frozen `test-cases/` git tree `fb5fa67e98e0fec77dc3fd8dae6fc0c817bad732`, 47 files; 0 `src`/`test` changes)
   - [✅] Migration Summary Generation (`.metadata/tasks.json` status=success + taskSummary; `.metadata/summary.json` schema-valid)
 
 ## Issues
