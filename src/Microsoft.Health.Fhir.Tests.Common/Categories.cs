@@ -96,6 +96,8 @@ namespace Microsoft.Health.Fhir.Tests.Common
 
         public const string Search = nameof(Search);
 
+        public const string SecretsConfiguration = nameof(SecretsConfiguration);
+
         public const string Security = nameof(Security);
 
         public const string SearchParameterStatus = nameof(SearchParameterStatus);

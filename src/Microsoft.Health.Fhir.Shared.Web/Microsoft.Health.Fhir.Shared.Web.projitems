@@ -12,6 +12,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)CloudRoleNameTelemetryInitializer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AzureMonitorOpenTelemetryLogEnricher.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DummyMeterFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)IKeyVaultSecretClientFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)KeyVaultConfigurationBuilderExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)KeyVaultSecretClientFactory.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Program.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PrometheusMetricsConfig.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)PrometheusMetricsApplicationBuilderExtensions.cs" />

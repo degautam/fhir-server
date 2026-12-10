@@ -52,6 +52,8 @@ namespace Microsoft.Health.Fhir.Web
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Internal framework instantiation.")]
     public class Startup
     {
+        private const string SqlServerConnectionStringSettingName = "SqlServer:ConnectionString";
+
         private static string instanceId;
 
         public Startup(IConfiguration configuration)
@@ -120,11 +122,28 @@ namespace Microsoft.Health.Fhir.Web
             }
             else if (runtimeConfiguration is AzureHealthDataServicesRuntimeConfiguration)
             {
+                EnsureSqlServerConnectionStringIsConfigured(Configuration);
+
                 fhirServerBuilder.AddSqlServer(config =>
                 {
                     Configuration?.GetSection(SqlServerDataStoreConfiguration.SectionName).Bind(config);
                 });
                 services.Configure<SqlRetryServiceOptions>(Configuration.GetSection(SqlRetryServiceOptions.SqlServer));
+            }
+        }
+
+        /// <summary>
+        /// Fails startup, naming the setting but never its value, when the SQL Server data store is selected
+        /// and its connection string is missing, empty or whitespace. On Azure the value usually comes from
+        /// Key Vault; on Azure Local it comes from the environment variable <c>SqlServer__ConnectionString</c>,
+        /// injected from a Kubernetes Secret created on site.
+        /// </summary>
+        private static void EnsureSqlServerConnectionStringIsConfigured(IConfiguration configuration)
+        {
+            if (string.IsNullOrWhiteSpace(configuration?[SqlServerConnectionStringSettingName]))
+            {
+                throw new InvalidOperationException(
+                    $"The required setting '{SqlServerConnectionStringSettingName}' is missing or empty. It is required when the SQL Server data store is selected. Provide it through configuration, for example as the environment variable 'SqlServer__ConnectionString'.");
             }
         }
 
