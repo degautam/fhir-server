@@ -1,0 +1,19 @@
+{
+  "description": "Expected telemetry selection per overlay in configuration/otel.overlays.json. Observed on the composed R4 host's service collection (after Startup.ConfigureServices) and on the outbound tripwire. 'appInsights' = a registered service whose implementation type full name contains 'ApplicationInsights' (the detector used by the existing StartupTests). 'azureMonitor' = a registered service whose implementation type full name contains 'AzureMonitor'. 'otlp' = the composed host's tracer, meter and logger providers each have an OTLP exporter whose endpoint equals OTEL_EXPORTER_OTLP_ENDPOINT. 'serviceName' = the OpenTelemetry resource attribute service.name.",
+  "selections": {
+    "azure-appinsights": { "appInsights": true, "azureMonitor": false, "otlp": false, "baselineStatus": "existing-behavior" },
+    "azure-monitor-otel": { "appInsights": false, "azureMonitor": true, "otlp": false, "serviceName": "Microsoft FHIR Server", "baselineStatus": "existing-behavior" },
+    "azure-committed-defaults": { "appInsights": false, "azureMonitor": false, "otlp": false, "baselineStatus": "existing-behavior" },
+    "local-otlp": { "appInsights": false, "azureMonitor": false, "otlp": true, "otlpEndpoint": "https://otel-collector.baseline.test:4318", "signals": [ "traces", "metrics", "logs" ], "serviceName": "Microsoft FHIR Server", "baselineStatus": "new-contract", "baselineObserved": "Telemetry__Exporter is ignored; no telemetry provider is registered (Provider falls back to committed ApplicationInsights with empty connection values)." },
+    "local-otlp-lowercase": { "appInsights": false, "azureMonitor": false, "otlp": true, "otlpEndpoint": "https://otel-collector.baseline.test:4318", "signals": [ "traces", "metrics", "logs" ], "baselineStatus": "new-contract" },
+    "local-none": { "appInsights": false, "azureMonitor": false, "otlp": false, "baselineStatus": "new-contract", "baselineObserved": "Same registrations as expected (no provider registered), because the value is ignored." },
+    "local-otlp-with-azure-settings": { "appInsights": false, "azureMonitor": false, "otlp": true, "otlpEndpoint": "https://otel-collector.baseline.test:4318", "baselineStatus": "new-contract", "baselineObserved": "Azure Monitor exporter is registered (Provider=OpenTelemetry with a connection string); OTLP is not." },
+    "local-otlp-prometheus": { "appInsights": false, "azureMonitor": false, "otlp": true, "prometheusHostedService": "Microsoft.Health.Fhir.Web.PrometheusMetricsServer", "prometheusPath": "/metrics", "baselineStatus": "existing-behavior for Prometheus; new-contract for OTLP" }
+  },
+  "startupFailures": {
+    "local-otlp-missing-endpoint": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "OTEL_EXPORTER_OTLP_ENDPOINT" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "Password=" ], "baselineStatus": "new-contract", "baselineObserved": "Host composes without error; no exporter registered." },
+    "local-otlp-blank-endpoint": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "OTEL_EXPORTER_OTLP_ENDPOINT" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "Password=" ], "baselineStatus": "new-contract", "baselineObserved": "Host composes without error; no exporter registered." },
+    "invalid-exporter": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "Telemetry__Exporter" ], "messageMustNotContain": [ "BASELINE-SENTINEL-EXPORTER-zipkin", "otel-collector.baseline.test" ], "baselineStatus": "new-contract", "baselineObserved": "Host composes without error; the value is ignored." }
+  },
+  "messageNameRule": "A message may name the setting either as the environment form (Telemetry__Exporter, OTEL_EXPORTER_OTLP_ENDPOINT) or as the configuration key form (Telemetry:Exporter). The test accepts either form for Telemetry__Exporter; OTEL_EXPORTER_OTLP_ENDPOINT has only the environment form."
+}

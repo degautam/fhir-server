@@ -110,8 +110,9 @@ namespace Microsoft.Health.Fhir.Core.Features.Operations.BulkUpdate
                             excludedType => string.Equals(resourceType, excludedType, StringComparison.OrdinalIgnoreCase)))
                         .ToList();
 
-                    var globalStartId = new PartialDateTime(DateTime.MinValue).ToDateTimeOffset().ToId();
-                    var globalEndId = new PartialDateTime(jobInfo.CreateDate).ToDateTimeOffset().ToId() - 1;
+                    // Queue timestamps represent UTC, including when persistence returns DateTimeKind.Unspecified.
+                    var globalStartId = DateTimeOffset.MinValue.ToId();
+                    var globalEndId = new DateTimeOffset(jobInfo.CreateDate, TimeSpan.Zero).ToId() - 1;
                     _logger.LogJobInformation(jobInfo, "Creating bulk update processing jobs by resourceType-surrogateId ranges with Global start surrogate ID: {GlobalStartId}, Global end surrogate ID: {GlobalEndId}", globalStartId, globalEndId);
 
                     var enqueued = groupJobs.Where(x => x.Id != jobInfo.Id) // exclude coord

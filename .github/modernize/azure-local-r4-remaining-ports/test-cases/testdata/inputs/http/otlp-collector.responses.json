@@ -1,0 +1,7 @@
+{
+  "description": "Synthetic OTLP collector behaviors served by the substituted OTLP HTTP transport (http/protobuf). The substitute records (method, host, path, content-type) and never parses or stores payload bytes beyond their length.",
+  "acceptAll": { "status": 200, "contentType": "application/x-protobuf", "bodyBytes": 0 },
+  "unavailable": { "status": 503, "contentType": "text/plain", "body": "collector unavailable (synthetic)" },
+  "expectedPaths": [ "/v1/traces", "/v1/metrics", "/v1/logs" ],
+  "expectedHost": "otel-collector.baseline.test:4318"
+}

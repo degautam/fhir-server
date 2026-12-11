@@ -1,0 +1,91 @@
+{
+  "description": "Expected hosting contract (TC-HOST). 'runtime' items are observed on the composed R4 host (TestServer, production Program/Startup). 'static' items are checked by reading files in the repository (no container build, no image pull, no rad/kubectl call).",
+  "runtime": {
+    "health": {
+      "request": "inputs/http/requests.json#health",
+      "status": 200,
+      "anonymous": true,
+      "bodyMustContain": [ "description" ],
+      "note": "StorageInitializedHealthCheck reports Degraded ('Storage is initializing...') for the first 5 minutes when no SearchParametersInitializedNotification arrives; ASP.NET Core maps Degraded to HTTP 200. Healthy is also 200."
+    },
+    "forwarded": {
+      "request": "inputs/http/requests.json#smart-configuration-forwarded",
+      "expect": "expectations/kc/smart-configuration.expected.json#forwarded-keycloak"
+    },
+    "disabledFeatures": {
+      "servicesNotRegistered": [
+        "Microsoft.Health.Fhir.Core.Features.Search.SemanticSearch.IEmbeddingClient",
+        "Microsoft.Health.Fhir.CosmosDb.Core.Features.Storage.ICosmosClientInitializer"
+      ],
+      "configurationValuesComparison": "boolean values compared case-insensitively as booleans; null means the key is absent or has an empty value",
+      "configurationValues": {
+        "DataStore": "SqlServer",
+        "FhirServer:Operations:ConvertData:Enabled": "False",
+        "FhirServer:CoreFeatures:VectorSearch:Enabled": "False",
+        "FhirServer:Security:EnableAadSmartOnFhirProxy": "False",
+        "FhirServer:Security:Enabled": "True",
+        "FhirServer:Security:Authorization:Enabled": "True",
+        "KeyVault:Endpoint": null
+      },
+      "convertDataContainerRegistryServersCount": 0,
+      "ociArtifactsWithNonEmptyLoginServer": 0
+    }
+  },
+  "static": {
+    "dockerfile": {
+      "path": "build/docker/Dockerfile",
+      "runtimeStageMustContainLines": [ "USER app", "EXPOSE 8080", "ENTRYPOINT [\"dotnet\", \"Microsoft.Health.Fhir.Web.dll\"]" ],
+      "runtimeEnvMustContain": "ASPNETCORE_URLS=http://+:8080",
+      "baselineStatus": "existing-behavior"
+    },
+    "azureTemplatesUnchanged": {
+      "paths": [
+        "samples/templates/default-azuredeploy-docker.json",
+        "samples/templates/default-sqlServer.json",
+        "samples/templates/nsp-template.json",
+        "samples/templates/nsp-resource-association.json",
+        "samples/templates/aca/aca-environment.bicep",
+        "samples/templates/aca/fhir-cosmos.bicep",
+        "samples/templates/aca/fhir-sql.bicep",
+        "samples/templates/aca/modules/fhir-common.bicep",
+        "samples/templates/aca/modules/monitoring.bicep"
+      ],
+      "rule": "git blob hash of each file equals the hash at the snapshot HEAD (2085be6c58dcadd47940d5a3d9b7b2596d361536)",
+      "baselineStatus": "existing-behavior"
+    },
+    "protectedPaths": {
+      "mustBeUnchanged": [ "samples/azure-local/k3d/** (tracked; git diff empty)", "samples/azure-local/aks/** (untracked; file list and SHA-256 of every file equal the pre-task listing recorded by 012)" ]
+    },
+    "radiusDefinition": {
+      "baselineStatus": "new-contract",
+      "baselineObserved": "No Radius application definition exists at the snapshot.",
+      "pathRule": "exactly one new Radius application definition file named app.bicep for the R4 host, outside samples/templates/** and outside samples/azure-local/k3d/** and samples/azure-local/aks/**; its path is recorded in task 012's summary",
+      "mustContain": [
+        "extension radius",
+        "a container resource whose image parameter has no default value containing 'azurecr.io' or 'mcr.microsoft.com'",
+        "port 8080",
+        "readiness and liveness HTTP probes on path '/health/check' port 8080",
+        "environment entries for every key in configuration/host.overlays.json#local-hosting 'set' except values that are '{{RANDOM:...}}' or '{{TEMP_FILE:...}}' placeholders, which come from Kubernetes Secrets (containerEnvFromSecrets) or Recipe Pack mounts",
+        "connections named 'sql' and 'storage' (portable resource types, not Azure resource types)",
+        "runAsNonRoot true and a numeric runAsUser (1654, the 'app' user of the .NET images) in platformOptions/podSecurityContext"
+      ],
+      "mustNotContain": [
+        "Microsoft.App/",
+        "Microsoft.Web/",
+        "Microsoft.Insights/",
+        "Microsoft.OperationalInsights/",
+        "Microsoft.DocumentDB/",
+        "Microsoft.ContainerRegistry/",
+        "Microsoft.Network/networkSecurityPerimeters",
+        "Microsoft.ManagedIdentity/",
+        "Microsoft.KeyVault/",
+        "Microsoft.Storage/",
+        "Microsoft.Sql/",
+        "azurecr.io",
+        "APPLICATIONINSIGHTS_CONNECTION_STRING",
+        "KeyVault__Endpoint",
+        "a literal password, access key or connection string containing 'Password='"
+      ]
+    }
+  }
+}

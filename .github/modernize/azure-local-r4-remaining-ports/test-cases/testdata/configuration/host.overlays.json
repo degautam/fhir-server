@@ -1,0 +1,59 @@
+{
+  "description": "Hosting overlays (TC-HOST). 'local-hosting' is the complete Azure Local runtime configuration of the R4 host that the hosting port (012) must express in its separate Radius application definition (app.bicep): it combines every port's local selection with the scope.md disabled-feature settings. Values are synthetic; secret-backed values are runtime placeholders. All external dependencies are mocked.",
+  "overlays": {
+    "local-hosting": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString" ],
+        "set": {
+          "ASPNETCORE_URLS": "http://+:8080",
+          "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
+          "DataStore": "SqlServer",
+          "FhirServer__Operations__ConvertData__Enabled": "false",
+          "FhirServer__CoreFeatures__VectorSearch__Enabled": "false",
+          "FhirServer__Security__EnableAadSmartOnFhirProxy": "false",
+          "Telemetry__Exporter": "Otlp",
+          "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel-collector.baseline.test:4318",
+          "IDENTITY_TOKEN_FILE": "{{TEMP_FILE:sa-token}}",
+          "IDENTITY_CLIENT_ID": "fhir-server-workload",
+          "IDENTITY_TOKEN_ENDPOINT": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token",
+          "CONNECTION_STORAGE_ENDPOINT": "https://seaweedfs.baseline.test:8333",
+          "CONNECTION_STORAGE_CONTAINERNAME": "fhir.exports",
+          "CONNECTION_STORAGE_ACCESSKEYID": "{{RANDOM:S3_ACCESS_KEY_ID}}",
+          "CONNECTION_STORAGE_SECRETACCESSKEY": "{{RANDOM:S3_SECRET_ACCESS_KEY}}",
+          "CONNECTION_SQL_HOST": "mssql.baseline.test",
+          "CONNECTION_SQL_PORT": "1433",
+          "CONNECTION_SQL_DATABASE": "fhir_azlocal",
+          "CONNECTION_SQL_USERNAME": "sa",
+          "CONNECTION_SQL_TLS": "required",
+          "SQL_USERNAME": "fhirapp",
+          "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}}",
+          "SSL_CERT_FILE": "{{TEMP_FILE:site-ca}}"
+        }
+      },
+      "notes": [
+        "Until ports 002-010 land, the snapshot ignores the Azure Local variables; with SqlServer__ConnectionString unset it fails at startup naming 'SqlServer:ConnectionString'. TC-HOST cases that need the composed host therefore run after 010 (task 013).",
+        "ArtifactStore:OciArtifacts and ConvertData:ContainerRegistryServers keep the committed empty values (no ACR-backed artifacts)."
+      ]
+    },
+    "local-hosting-forwarded-trusted-network": {
+      "baseFile": "configuration/host.overlays.json#local-hosting",
+      "environment": {
+        "unset": [],
+        "set": { "FhirServer__ForwardedHeaders__KnownNetworks__0": "10.244.0.0/16" }
+      }
+    },
+    "azure-aca": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": { "ASPNETCORE_URLS": "http://+:8080", "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true", "TaskHosting__MaxRunningTaskCount": "2" }
+      }
+    },
+    "local-hosting-cosmos-selected": {
+      "baseFile": "configuration/host.overlays.json#local-hosting",
+      "environment": { "unset": [], "set": { "DataStore": "CosmosDb" } },
+      "note": "Misconfiguration probe: Cosmos is turned off on Azure Local; see TC-HOST-008."
+    }
+  }
+}

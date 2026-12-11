@@ -23,6 +23,8 @@ namespace Microsoft.Health.Fhir.Api.Features.Security
 {
     public class SecurityProvider : IProvideCapability
     {
+        private const string AuthoritySettingName = "FhirServer:Security:Authentication:Authority";
+
         private readonly SecurityConfiguration _securityConfiguration;
         private readonly ILogger<SecurityConfiguration> _logger;
         private readonly IOidcDiscoveryService _oidcDiscoveryService;
@@ -69,13 +71,27 @@ namespace Microsoft.Health.Fhir.Api.Features.Security
                     }
                     else
                     {
-                        var (authorizationEndpoint, tokenEndpoint, _, _) = await _oidcDiscoveryService.ResolveEndpointsAsync(
-                            _securityConfiguration.Authentication.Authority,
-                            cancellationToken);
+                        Uri authorizationEndpoint = null;
+                        Uri tokenEndpoint = null;
+                        try
+                        {
+                            (authorizationEndpoint, tokenEndpoint, _, _) = await _oidcDiscoveryService.ResolveEndpointsAsync(
+                                _securityConfiguration.Authentication.Authority,
+                                cancellationToken);
+                        }
+                        catch (OpenIdConfigurationException)
+                        {
+                            // Discovery failed for an issuer that is not Microsoft Entra ID (for example a Keycloak realm on
+                            // Azure Local). No fallback endpoints are advertised; the OAuth service is listed without URIs.
+                            // The authority value is not logged.
+                            _logger.LogWarning(
+                                "The OAuth endpoints of the configured authority ({AuthoritySetting}) could not be discovered. The capability statement lists the OAuth security service without endpoint URIs.",
+                                AuthoritySettingName);
+                        }
 
                         builder.Apply(statement =>
                         {
-                            AddOAuthSecurityService(statement, authorizationEndpoint.AbsoluteUri, tokenEndpoint.AbsoluteUri);
+                            AddOAuthSecurityService(statement, authorizationEndpoint?.AbsoluteUri, tokenEndpoint?.AbsoluteUri);
                         });
                     }
                 }

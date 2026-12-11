@@ -11,8 +11,13 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)AzureMonitorOpenTelemetryLogEnricherTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DevelopmentIdentityProviderTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)OidcAuthenticationSettingsTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SqlClientMeterProviderBuilderExtensionsTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)StartupTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)StartupScopedFactoryTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)StartupObjectStorageTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)StartupOtlpTelemetryTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)StartupServiceCredentialsTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TelemetryExporterSelectionTests.cs" />
   </ItemGroup>
 </Project>

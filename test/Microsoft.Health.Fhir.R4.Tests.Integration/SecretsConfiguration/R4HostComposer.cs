@@ -67,6 +67,7 @@ namespace Microsoft.Health.Fhir.Tests.Integration.SecretsConfiguration
         public R4HostComposer()
         {
             OutboundRequestTripwire.Instance.Reset();
+            IdentityBoundary = Identity.Handle;
         }
 
         /// <summary>Gets the credential and secret-client construction seam (rule R4).</summary>
@@ -80,7 +81,16 @@ namespace Microsoft.Health.Fhir.Tests.Integration.SecretsConfiguration
 
         public IdentityDiscoveryHandler Identity { get; } = new();
 
+        /// <summary>
+        /// Gets or sets the identity-discovery boundary that every <c>IHttpClientFactory</c> client and the JWT bearer back channel reach.
+        /// Defaults to <see cref="Identity"/>; a test may replace it with another issuer substitute before the host is built.
+        /// </summary>
+        public Func<HttpRequestMessage, HttpResponseMessage> IdentityBoundary { get; set; }
+
         public ISqlConnectionBuilder SqlConnectionBuilder { get; } = Substitute.For<ISqlConnectionBuilder>();
+
+        /// <summary>Gets or sets whether TC-SQL retains the production builder; returned connections must never be opened.</summary>
+        public bool PreserveSqlConnectionBuilder { get; set; }
 
         public IFhirDataStore DataStore { get; } = Substitute.For<IFhirDataStore>();
 
@@ -90,6 +100,9 @@ namespace Microsoft.Health.Fhir.Tests.Integration.SecretsConfiguration
         public IExportClientInitializer<BlobServiceClient> ExportClientInitializer { get; } = Substitute.For<IExportClientInitializer<BlobServiceClient>>();
 
         public IIntegrationDataStoreClientInitializer IntegrationClientInitializer { get; } = Substitute.For<IIntegrationDataStoreClientInitializer>();
+
+        /// <summary>Gets or sets whether storage registration assertions retain the production initializers.</summary>
+        public bool PreserveStorageRegistrations { get; set; }
 
         public ICosmosClientInitializer CosmosClientInitializer { get; } = Substitute.For<ICosmosClientInitializer>();
 
@@ -135,7 +148,15 @@ namespace Microsoft.Health.Fhir.Tests.Integration.SecretsConfiguration
         /// </summary>
         public void SeedPatient(string seedFile)
         {
-            string json = File.ReadAllText(BaselineTestData.PathOf(seedFile));
+            SeedPatientFromPath(BaselineTestData.PathOf(seedFile));
+        }
+
+        /// <summary>
+        /// Seeds the data-store substitute with a patient read from <paramref name="seedPath"/> (version from its <c>meta.versionId</c>).
+        /// </summary>
+        public void SeedPatientFromPath(string seedPath)
+        {
+            string json = File.ReadAllText(seedPath);
             JsonObject patient = JsonNode.Parse(json).AsObject();
             string id = patient["id"].GetValue<string>();
             DateTimeOffset lastUpdated = DateTimeOffset.Parse(patient["meta"]["lastUpdated"].GetValue<string>(), CultureInfo.InvariantCulture);
@@ -189,23 +210,30 @@ namespace Microsoft.Health.Fhir.Tests.Integration.SecretsConfiguration
         private void SubstituteExternalBoundaries(IServiceCollection services)
         {
             // Every IHttpClientFactory client and the JWT bearer back channel reach only the identity-discovery substitute.
-            services.ConfigureAll<HttpClientFactoryOptions>(options => options.HttpMessageHandlerBuilderActions.Add(builder => builder.PrimaryHandler = new NonDisposingHandler(Identity)));
+            services.ConfigureAll<HttpClientFactoryOptions>(options => options.HttpMessageHandlerBuilderActions.Add(builder => builder.PrimaryHandler = new NonDisposingHandler(this)));
             services.AddHttpClient(DefaultTokenIntrospectionService.OidcConfigurationHttpClientName);
-            services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options => options.BackchannelHttpHandler = new NonDisposingHandler(Identity));
+            services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options => options.BackchannelHttpHandler = new NonDisposingHandler(this));
 
             // SQL Server boundary.
-            services.RemoveAll<ISqlConnectionBuilder>();
-            services.AddSingleton(SqlConnectionBuilder);
+            if (!PreserveSqlConnectionBuilder)
+            {
+                services.RemoveAll<ISqlConnectionBuilder>();
+                services.AddSingleton(SqlConnectionBuilder);
+            }
+
             services.RemoveAll<IFhirDataStore>();
             services.AddScoped(_ => DataStore);
             services.RemoveAll<ISearchService>();
             services.AddScoped(_ => SearchService);
 
             // Blob Storage boundary (zero-call tripwires).
-            services.RemoveAll<IExportClientInitializer<BlobServiceClient>>();
-            services.AddSingleton(ExportClientInitializer);
-            services.RemoveAll<IIntegrationDataStoreClientInitializer>();
-            services.AddSingleton(IntegrationClientInitializer);
+            if (!PreserveStorageRegistrations)
+            {
+                services.RemoveAll<IExportClientInitializer<BlobServiceClient>>();
+                services.AddSingleton(ExportClientInitializer);
+                services.RemoveAll<IIntegrationDataStoreClientInitializer>();
+                services.AddSingleton(IntegrationClientInitializer);
+            }
 
             // Cosmos DB boundary, only where Startup selected Cosmos DB.
             if (services.Any(d => d.ServiceType == typeof(ICosmosClientInitializer)))
@@ -276,17 +304,17 @@ namespace Microsoft.Health.Fhir.Tests.Integration.SecretsConfiguration
 
         private sealed class NonDisposingHandler : HttpMessageHandler
         {
-            private readonly IdentityDiscoveryHandler _inner;
+            private readonly R4HostComposer _owner;
 
-            public NonDisposingHandler(IdentityDiscoveryHandler inner)
+            public NonDisposingHandler(R4HostComposer owner)
             {
-                _inner = inner;
+                _owner = owner;
             }
 
             // The shared substitute outlives the handlers that the client factory rotates and disposes.
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
-                return Task.FromResult(_inner.Handle(request));
+                return Task.FromResult(_owner.IdentityBoundary(request));
             }
         }
     }

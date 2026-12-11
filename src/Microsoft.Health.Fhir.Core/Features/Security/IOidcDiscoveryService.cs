@@ -18,7 +18,9 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
         /// <summary>
         /// Resolves the authorization and token endpoints, issuer, and JWKS URI for the given OIDC authority.
         /// Fetches the OpenID Connect discovery document at {authority}/.well-known/openid-configuration.
-        /// If discovery fails, falls back to Entra ID URL pattern ({authority}/oauth2/v2.0/authorize and /token).
+        /// If discovery fails for a Microsoft Entra ID authority, falls back to the Entra ID URL pattern
+        /// ({authority}/oauth2/v2.0/authorize and /token). For any other issuer (for example a Keycloak realm on Azure Local)
+        /// there is no fallback: a failed discovery throws <see cref="Microsoft.Health.Fhir.Core.Exceptions.OpenIdConfigurationException"/>.
         /// </summary>
         /// <param name="authority">The OIDC authority URL.</param>
         /// <param name="cancellationToken">Cancellation token.</param>

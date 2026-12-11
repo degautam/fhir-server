@@ -1,0 +1,45 @@
+{
+  "description": "Expected HTTP responses for TC-KC (and reused by TC-HOST). Production environment, authentication and authorization enabled, production JWT bearer handler, development identity provider disabled. 'challengePrefix' is formed by Startup.AddAuthenticationLibrary from the configured Authority and Audience.",
+  "challengePrefix": {
+    "keycloak": "Bearer authorization_uri=\"https://keycloak.baseline.test/realms/fhir\", resource_id=\"fhir-api\", realm=\"fhir-api\"",
+    "entra": "Bearer authorization_uri=\"https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0\", resource_id=\"https://fhir.azure.baseline.test\", realm=\"https://fhir.azure.baseline.test\""
+  },
+  "responses": {
+    "patient-001-200": {
+      "status": 200,
+      "contentTypeMediaType": "application/fhir+json",
+      "etag": "W/\"1\"",
+      "body": "seed-data/patient-azlocal-001.json",
+      "bodyComparison": "resourceType, id, meta.versionId, active, name, gender and birthDate equal the seed file; other elements are not compared",
+      "headersAbsent": [ "WWW-Authenticate" ]
+    },
+    "patient-002-200": {
+      "status": 200,
+      "contentTypeMediaType": "application/fhir+json",
+      "etag": "W/\"1\"",
+      "body": "seed-data/patient-azlocal-002.json",
+      "bodyComparison": "resourceType, id, meta.versionId, active, name (ordinal Unicode equality), gender and birthDate equal the seed file; other elements are not compared"
+    },
+    "unauthorized-401-keycloak": {
+      "status": 401,
+      "wwwAuthenticate": { "bearerChallengeCount": 1, "valueStartsWith": "challengePrefix.keycloak" },
+      "contentTypeMediaType": "application/fhir+json",
+      "body": "expectations/http/operationoutcome.unauthorized.json"
+    },
+    "unauthorized-401-entra": {
+      "status": 401,
+      "wwwAuthenticate": { "bearerChallengeCount": 1, "valueStartsWith": "challengePrefix.entra" },
+      "contentTypeMediaType": "application/fhir+json",
+      "body": "expectations/http/operationoutcome.unauthorized.json"
+    },
+    "forbidden-403": {
+      "status": 403,
+      "contentTypeMediaType": "application/fhir+json",
+      "body": "expectations/http/operationoutcome.forbidden.json"
+    },
+    "aad-proxy-disabled-401": {
+      "status": 401,
+      "note": "AadSmartOnFhirProxyFeatureFilterAttribute sets UnauthorizedResult when EnableAadSmartOnFhirProxy is false; the controller constructor returns before any discovery request."
+    }
+  }
+}

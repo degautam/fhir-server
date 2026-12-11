@@ -32,6 +32,8 @@
   <ItemGroup>
     <!-- Frozen 001-setupBaseline test data, linked unchanged into the test output (rule R12). Never edit these files. -->
     <None Include="..\..\.github\modernize\key-vault-to-on-site-kubernetes-secrets\test-cases\testdata\**\*.json" LinkBase="SecretsConfiguration\testdata" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Frozen 001-setupBaseline bundle of the Azure Local ports 2-7 (TC-OTEL, ...), linked unchanged into the test output (rule R12). Never edit these files. -->
+    <None Include="..\..\.github\modernize\azure-local-r4-remaining-ports\test-cases\testdata\**\*" LinkBase="AzureLocal\testdata" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="..\..\src\Microsoft.Health.Fhir.Shared.Tests\Microsoft.Health.Fhir.Shared.Tests.projitems" Label="Shared" />
   <Import Project="..\Microsoft.Health.Fhir.Shared.Tests.Integration\Microsoft.Health.Fhir.Shared.Tests.Integration.projitems" Label="Shared" />

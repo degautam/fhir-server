@@ -176,5 +176,95 @@ namespace Microsoft.Health.Fhir.Azure {
                 return ResourceManager.GetString("StorageAccountNotFound", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anonymization configuration collections from a container registry are not available with the server&apos;s S3 object store. Store the anonymization configuration in the object store instead..
+        /// </summary>
+        internal static string S3AnonymizationCollectionNotSupported {
+            get {
+                return ResourceManager.GetString("S3AnonymizationCollectionNotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The export job was created for an Azure storage account, but the server now exports to its S3 object store. Start a new export..
+        /// </summary>
+        internal static string S3ExportJobCreatedForAzureStorage {
+            get {
+                return ResourceManager.GetString("S3ExportJobCreatedForAzureStorage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The resource URI does not refer to the server&apos;s S3 object store and bucket..
+        /// </summary>
+        internal static string S3ForeignResourceUri {
+            get {
+                return ResourceManager.GetString("S3ForeignResourceUri", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Input file deleted, renamed, or moved during job. Import processing operation failed..
+        /// </summary>
+        internal static string S3ImportSourceNotFound {
+            get {
+                return ResourceManager.GetString("S3ImportSourceNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Due to unauthorized request, import processing operation failed..
+        /// </summary>
+        internal static string S3ImportSourceUnauthorized {
+            get {
+                return ResourceManager.GetString("S3ImportSourceUnauthorized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The specified block list is invalid..
+        /// </summary>
+        internal static string S3InvalidBlockList {
+            get {
+                return ResourceManager.GetString("S3InvalidBlockList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The specified object name is invalid: it must not be empty or contain &apos;.&apos; or &apos;..&apos; path segments..
+        /// </summary>
+        internal static string S3InvalidObjectName {
+            get {
+                return ResourceManager.GetString("S3InvalidObjectName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The specified resource name contains invalid characters..
+        /// </summary>
+        internal static string S3InvalidResourceNameCharacters {
+            get {
+                return ResourceManager.GetString("S3InvalidResourceNameCharacters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The specified resource name length is not within the permissible limits..
+        /// </summary>
+        internal static string S3InvalidResourceNameLength {
+            get {
+                return ResourceManager.GetString("S3InvalidResourceNameLength", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The S3 object store could not be reached..
+        /// </summary>
+        internal static string S3ObjectStoreUnreachable {
+            get {
+                return ResourceManager.GetString("S3ObjectStoreUnreachable", resourceCulture);
+            }
+        }
     }
 }

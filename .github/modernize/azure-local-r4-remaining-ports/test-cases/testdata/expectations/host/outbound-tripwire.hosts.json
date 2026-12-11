@@ -1,0 +1,39 @@
+{
+  "description": "Outbound tripwire host lists (rule R3). The tripwire records every outbound HTTP request made in the test process: (a) through every substituted HttpMessageHandler (IHttpClientFactory clients, JWT bearer back channel, Azure SDK and AWS SDK transports supplied by the test), and (b) process-wide through the 'HttpHandlerDiagnosticListener' DiagnosticListener ('System.Net.Http.HttpRequestOut.Start' events), which also sees HttpClient instances created inside SDKs. A host matches a suffix when it equals the suffix or ends with '.' + suffix (case-insensitive). The test runner's own telemetry is excluded only when TESTINGPLATFORM_TELEMETRY_OPTOUT=1 is set; otherwise it is attributed by the 'dotnet/testingplatform/' event namespace (finding from the Key Vault port).",
+  "forbiddenOnAzureLocalPaths": {
+    "exactHosts": [ "169.254.169.254", "169.254.169.254:80", "login.microsoftonline.com", "login.windows.net", "management.azure.com", "dc.services.visualstudio.com" ],
+    "suffixes": [
+      "azure.com",
+      "azure.net",
+      "windows.net",
+      "azurecr.io",
+      "azurecr.us",
+      "applicationinsights.azure.com",
+      "monitor.azure.com",
+      "in.applicationinsights.azure.com",
+      "openai.azure.com",
+      "cognitiveservices.azure.com",
+      "documents.azure.com",
+      "vault.azure.net",
+      "blob.core.windows.net",
+      "database.windows.net",
+      "microsoftonline.com",
+      "visualstudio.com",
+      "entra.baseline.test",
+      "ingest.baseline.test"
+    ],
+    "environmentProbes": [ "IDENTITY_ENDPOINT", "MSI_ENDPOINT", "AZURE_FEDERATED_TOKEN_FILE" ],
+    "note": "entra.baseline.test and ingest.baseline.test stand for Entra ID and Application Insights ingestion in the Azure-branch fixtures; reaching them on a local path is the same violation as reaching the real hosts."
+  },
+  "allowedOnAzureLocalPaths": {
+    "TC-OTEL": [ "otel-collector.baseline.test:4318" ],
+    "TC-KC": [ "keycloak.baseline.test" ],
+    "TC-MI": [ "keycloak.baseline.test" ],
+    "TC-S3": [ "seaweedfs.baseline.test:8333" ],
+    "TC-SQL": [],
+    "TC-HOST": [ "keycloak.baseline.test", "otel-collector.baseline.test:4318", "seaweedfs.baseline.test:8333" ]
+  },
+  "allowedOnAzurePaths": {
+    "all": [ "entra.baseline.test", "ingest.baseline.test", "baselinestorage.blob.core.windows.net (only through the substituted Blob transport)" ]
+  }
+}
