@@ -1,0 +1,15 @@
+{
+  "description": "Identity-discovery substitute behaviors. Served by the substituted HttpMessageHandler for every IHttpClientFactory client and the JWT bearer back channel. Any request to a host/path not listed here returns 599 and is recorded as a tripwire violation.",
+  "keycloak": {
+    "discovery": { "path": "/realms/fhir/.well-known/openid-configuration", "status": 200, "body": "inputs/identity/openid-configuration.keycloak.json" },
+    "jwks": { "path": "/realms/fhir/protocol/openid-connect/certs", "status": 200, "body": "runtime: one JWK for kid azlocal-kc-kid-1" }
+  },
+  "entra": {
+    "discovery": { "path": "/00000000-0000-0000-0000-0000000000a1/v2.0/.well-known/openid-configuration", "status": 200, "body": "inputs/identity/openid-configuration.entra.json" },
+    "jwks": { "path": "/00000000-0000-0000-0000-0000000000a1/discovery/v2.0/keys", "status": 200, "body": "runtime: one JWK for kid azure-entra-kid-1" }
+  },
+  "keycloak-unavailable": {
+    "discovery": { "path": "/realms/fhir/.well-known/openid-configuration", "status": 503, "body": "identity provider unavailable (synthetic)" },
+    "jwks": { "path": "/realms/fhir/protocol/openid-connect/certs", "status": 503, "body": "identity provider unavailable (synthetic)" }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "Expected GET /.well-known/smart-configuration fields (JSON property names as serialized by the R4 host). Only the listed properties are compared; others are ignored. Values come from GetSmartConfigurationHandler at the frozen snapshot.",
+  "keycloak-proxy-disabled": {
+    "status": 200,
+    "properties": {
+      "authorization_endpoint": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/auth",
+      "token_endpoint": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token",
+      "issuer": "https://keycloak.baseline.test/realms/fhir",
+      "jwks_uri": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/certs",
+      "introspection_endpoint": "http://localhost/connect/introspect"
+    },
+    "arraysMustContain": {
+      "scopes_supported": [ "openid", "fhirUser", "launch", "launch/patient", "offline_access", "online_access" ],
+      "code_challenge_methods_supported": [ "S256" ],
+      "grant_types_supported": [ "authorization_code", "client_credentials" ]
+    },
+    "baselineStatus": "existing-behavior (configuration only)"
+  },
+  "entra-proxy-enabled": {
+    "status": 200,
+    "properties": {
+      "authorization_endpoint": "http://localhost/AadSmartOnFhirProxy/authorize",
+      "token_endpoint": "http://localhost/AadSmartOnFhirProxy/token",
+      "issuer": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0",
+      "jwks_uri": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/discovery/v2.0/keys"
+    },
+    "baselineStatus": "existing-behavior"
+  },
+  "forwarded-keycloak": {
+    "status": 200,
+    "properties": {
+      "introspection_endpoint": "https://fhir.site.baseline.test/connect/introspect"
+    },
+    "baselineStatus": "existing-behavior (ASPNETCORE_FORWARDEDHEADERS_ENABLED=true)"
+  }
+}

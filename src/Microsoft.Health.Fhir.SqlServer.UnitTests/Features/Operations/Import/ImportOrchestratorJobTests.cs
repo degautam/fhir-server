@@ -143,7 +143,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
             var input = CreateInput();
             input.Input[0].Url = blobUri == null ? null : new Uri(blobUri, UriKind.Relative);
             var job = CreateOrchestratorJob(Substitute.For<IIntegrationDataStoreClient>(), Substitute.For<IQueueClient>());
-            var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(input) };
+            var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(input) };
 
             // Act
             var exception = await Assert.ThrowsAsync<JobExecutionException>(() => job.ExecuteAsync(jobInfo, CancellationToken.None));
@@ -183,7 +183,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
                         throw canceled;
                     });
             var job = CreateOrchestratorJob(client, queue);
-            var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(CreateInput()) };
+            var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(CreateInput()) };
             if (cancellationStage == "before")
             {
                 cancellationSource.Cancel();
@@ -207,7 +207,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
             client.GetPropertiesAsync(Arg.Any<Uri>(), Arg.Any<CancellationToken>())
                 .Returns<Task<Dictionary<string, object>>>(_ => throw new JobExecutionException(error.ErrorMessage, error, isCustomerCaused));
             var job = CreateOrchestratorJob(client, Substitute.For<IQueueClient>());
-            var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(CreateInput()) };
+            var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(CreateInput()) };
 
             // Act
             var exception = await Assert.ThrowsAsync<JobExecutionException>(() => job.ExecuteAsync(jobInfo, CancellationToken.None));
@@ -230,7 +230,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
                 .Returns<Task<IReadOnlyList<JobInfo>>>(_ => throw canceled);
             var mediator = Substitute.For<IMediator>();
             var job = CreateOrchestratorJob(client, queue, mediator);
-            var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(CreateInput()) };
+            var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(CreateInput()) };
 
             // Act
             var exception = await Assert.ThrowsAsync<JobExecutionException>(() => job.ExecuteAsync(jobInfo, CancellationToken.None));
@@ -258,7 +258,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
             client.GetPropertiesAsync(Arg.Any<Uri>(), Arg.Any<CancellationToken>())
                 .Returns<Task<Dictionary<string, object>>>(_ => throw failure);
             var job = CreateOrchestratorJob(client, Substitute.For<IQueueClient>());
-            var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(CreateInput()) };
+            var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(CreateInput()) };
 
             // Act
             var exception = await Assert.ThrowsAsync<JobExecutionException>(() => job.ExecuteAsync(jobInfo, CancellationToken.None));
@@ -282,7 +282,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
             queue.EnqueueAsync(Arg.Any<byte>(), Arg.Any<string[]>(), Arg.Any<long?>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
                 .Returns<Task<IReadOnlyList<JobInfo>>>(_ => throw failure);
             var job = CreateOrchestratorJob(client, queue);
-            var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(CreateInput()) };
+            var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(CreateInput()) };
 
             // Act
             var exception = await Assert.ThrowsAsync<JobExecutionException>(() => job.ExecuteAsync(jobInfo, CancellationToken.None));
@@ -309,7 +309,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
                 queue.EnqueueAsync(Arg.Any<byte>(), Arg.Any<string[]>(), Arg.Any<long?>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
                     .Returns<Task<IReadOnlyList<JobInfo>>>(_ => throw failure);
                 var job = CreateOrchestratorJob(client, queue);
-                var jobInfo = new JobInfo { Definition = JsonConvert.SerializeObject(CreateInput()) };
+                var jobInfo = new JobInfo { CreateDate = DateTime.UtcNow, Definition = JsonConvert.SerializeObject(CreateInput()) };
 
                 // Act
                 var exception = await Assert.ThrowsAsync<JobExecutionException>(() => job.ExecuteAsync(jobInfo, CancellationToken.None));

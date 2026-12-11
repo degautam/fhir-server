@@ -71,6 +71,20 @@ namespace Microsoft.Health.Fhir.Core.Features.Conformance.Models
             _set.Keys.CopyTo(array, arrayIndex);
         }
 
+        /// <summary>
+        /// Creates a point-in-time snapshot of the set.
+        /// </summary>
+        /// <returns>A list containing the elements in the snapshot.</returns>
+        /// <remarks>
+        /// Use this method for concurrent materialization. LINQ materialization through
+        /// <see cref="ICollection{T}"/> reads Count and calls CopyTo separately, which
+        /// cannot provide a consistent snapshot while the set is being modified.
+        /// </remarks>
+        public IReadOnlyList<T> ToList()
+        {
+            return new List<T>(_set.Keys);
+        }
+
         /// <inheritdoc />
         public IEnumerator<T> GetEnumerator()
         {

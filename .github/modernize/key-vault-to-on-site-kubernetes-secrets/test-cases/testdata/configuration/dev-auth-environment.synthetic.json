@@ -1,0 +1,16 @@
+{
+    "users": [
+    ],
+    "clientApplications": [
+        {
+            "id": "baselineReaderApp",
+            "roles": [
+                "globalReader"
+            ]
+        },
+        {
+            "id": "baselineNoRoleApp",
+            "roles": []
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Seed objects and behaviors for the substituted S3 transport (in-memory store keyed by bucket + key, path-style URLs https://seaweedfs.baseline.test:8333/<bucket>/<key>). ETags are the quoted lower-case hex MD5 of the object bytes, computed at runtime. Large objects are generated deterministically at runtime (never stored in testdata). Every request is recorded as (method, host, path, query, Range header, presence of an AWS Signature V4 Authorization header).",
+  "bucket": "fhir.exports",
+  "objects": [
+    { "key": "import/patients.ndjson", "content": "seed-data/import/patients.ndjson" },
+    { "key": "import/patients ü 2026+#1.ndjson", "content": "seed-data/import/patients.ndjson", "note": "special characters: space, non-ASCII, '+' and '#'; addressed with RFC 3986 percent-encoding in the URL" },
+    { "key": "import/empty.ndjson", "contentBytes": 0 },
+    { "key": "import/large-20MiB.ndjson", "generate": "large-20MiB" },
+    { "key": "anonymization/anonymization-config.json", "content": "inputs/storage/anonymization-config.json" },
+    { "key": "anonymization/too-large.json", "generate": "anonymization-too-large" }
+  ],
+  "generators": {
+    "large-20MiB": { "lengthBytes": 20971520, "pattern": "the UTF-8 line '{\"resourceType\":\"Patient\",\"id\":\"gen-<n:D8>\"}\\n' repeated for n = 0,1,2,... and truncated to lengthBytes" },
+    "export-12MiB": { "lengthBytes": 12582912, "pattern": "WriteFilePart called with lines '{\"resourceType\":\"Observation\",\"id\":\"obs-<n:D8>\",\"status\":\"final\"}' for n = 0,1,2,... until the committed length (each line plus '\\n') first reaches or exceeds lengthBytes; the exact byte count written is recorded by the test" },
+    "anonymization-too-large": { "lengthBytes": 1048577, "pattern": "'{\"fhirVersion\":\"R4\",\"padding\":\"' + 'x' repeated + '\"}' truncated/padded so the total is exactly lengthBytes" }
+  },
+  "failureBehaviors": {
+    "put-access-denied": { "appliesTo": "PUT and POST (multipart) on any key under 'exportfail/'", "status": 403, "s3ErrorCode": "AccessDenied", "body": "<Error><Code>AccessDenied</Code><Message>Access Denied (synthetic)</Message></Error>" },
+    "endpoint-unreachable": { "appliesTo": "every request", "transportException": "System.Net.Http.HttpRequestException: connection refused (synthetic)" },
+    "object-missing": { "appliesTo": "HEAD/GET of import/missing.ndjson", "status": 404, "s3ErrorCode": "NoSuchKey" },
+    "precondition-failed": { "appliesTo": "GET with If-Match not equal to the current ETag", "status": 412, "s3ErrorCode": "PreconditionFailed" }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "description": "Expected results for TC-S3. URLs are path-style. 'expectedObjectKey' maps an export container id to a key prefix inside the single bucket CONNECTION_STORAGE_CONTAINERNAME (an S3 bucket per FHIR export container is not available from the Recipe). Exception messages are the Microsoft.Health.Fhir.Azure / Core resource strings at the frozen snapshot, so the FHIR-facing errors stay the same on both targets.",
+  "export": {
+    "commitUri": "https://seaweedfs.baseline.test:8333/fhir.exports/exportbaseline/Patient-1.ndjson",
+    "expectedObjectKey": "exportbaseline/Patient-1.ndjson",
+    "contentRule": "UTF-8 without BOM: each line of inputs/storage/export-lines.json followed by Environment.NewLine, in order (the bytes AzureExportDestinationClient writes at the snapshot)",
+    "lineCount": 3,
+    "accessDenied": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.Export.ExportDestinationClient.DestinationConnectionException", "statusCode": 403 },
+    "unreachable": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.Export.ExportDestinationClient.DestinationConnectionException", "statusCodeAnyOf": [ 404, 500, 503 ] },
+    "notConnected": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.Export.ExportDestinationClient.DestinationConnectionException", "statusCode": 500, "message": "The destination client is not connected to the destination end point." }
+  },
+  "import": {
+    "properties": {
+      "import/patients.ndjson": { "ETag": "\"<md5 hex of seed-data/import/patients.ndjson>\"", "Length": "<byte length of seed-data/import/patients.ndjson>" },
+      "import/empty.ndjson": { "ETag": "\"d41d8cd98f00b204e9800998ecf8427e\"", "Length": 0 }
+    },
+    "propertyKeys": [ "ETag", "Length" ],
+    "lengthType": "System.Int64",
+    "etagType": "System.String",
+    "missing": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.IntegrationDataStoreException", "statusCode": 404 },
+    "foreignHost": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.IntegrationDataStoreException", "statusCode": 400 },
+    "rangedRead": { "everyGetHasRangeHeader": true, "maxRangeLengthBytes": 8388608 }
+  },
+  "anonymization": {
+    "configName": "anonymization-config.json",
+    "notFound": { "exceptionType": "System.IO.FileNotFoundException", "message": "Anonymization configuration 'missing-config.json' not found. " },
+    "tooLarge": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.AnonymizationConfigurationFetchException", "message": "Anonymization configuration is too large > 1MB." },
+    "etagMismatch": { "exceptionType": "Microsoft.Health.Fhir.Core.Features.Operations.AnonymizationConfigurationFetchException" }
+  },
+  "startupFailures": {
+    "local-s3-missing-secret": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "CONNECTION_STORAGE_SECRETACCESSKEY" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "seaweedfs.baseline.test" ] },
+    "local-s3-missing-container": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "CONNECTION_STORAGE_CONTAINERNAME" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "seaweedfs.baseline.test" ] },
+    "local-s3-with-azure-storage": { "exceptionType": "System.InvalidOperationException", "messageMustContainAll": [ "CONNECTION_STORAGE_ENDPOINT" ], "messageMustContainAnyOf": [ "FhirServer:Operations:Export:StorageAccountUri", "FhirServer__Operations__Export__StorageAccountUri" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "baselinestorage.blob.core.windows.net", "seaweedfs.baseline.test" ] }
+  }
+}

@@ -215,6 +215,8 @@ namespace Microsoft.Health.Fhir.Core.UnitTests.Features.Operations.BulkImport
 
         private async Task<GetImportResponse> SetupAndExecuteGetBulkImportJobByIdAsync(JobInfo coord, List<JobInfo> workers)
         {
+            // The real queue supplies UTC timestamps; default(DateTime) is not a valid queue creation time.
+            coord.CreateDate = DateTime.UtcNow;
             _queueClient.GetJobByIdAsync(Arg.Any<byte>(), Arg.Any<long>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(coord);
 
             var allJobs = new List<JobInfo>(workers);

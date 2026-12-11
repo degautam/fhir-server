@@ -1,0 +1,132 @@
+{
+  "description": "Expected startup outcomes for failure and validation cases. 'baselineObserved' is what the frozen snapshot (commit 187e20d70b4cf21bcf1c5612f4581f6e97edc635) produced in the offline probes (see baseline-summary.md, probes P1-P4) or from source reading. 'acceptance' is the predicate that 003-integrationTest must assert against the migrated code. 'exceptionChain' means the thrown exception plus all InnerException levels (and AggregateException.InnerExceptions).",
+  "sentinelRule": "No message in the exception chain and no captured log record may contain the substring 'BASELINE-SENTINEL' or any full value of a secret-backed setting from the case inputs.",
+  "cases": {
+    "TC-R4WEB-011": {
+      "inputs": ["configuration/azure.base.env.json", "inputs/vault/boundary-failures.json#vaultListForbidden"],
+      "baselineStatus": "existing-behavior (source reading: vault provider Load propagates the vault failure)",
+      "acceptance": {
+        "startupThrows": true,
+        "exceptionChainContains": "an exception that reports HTTP status 403 from the vault boundary",
+        "hostServesRequests": false
+      }
+    },
+    "TC-R4WEB-012": {
+      "inputs": ["configuration/azure.base.env.json", "inputs/vault/boundary-failures.json#credentialUnavailable"],
+      "baselineStatus": "existing-behavior (source reading: token acquisition failure propagates through vault Load)",
+      "acceptance": {
+        "startupThrows": true,
+        "exceptionChainContains": "an exception whose message is exactly 'Synthetic baseline: managed identity is not available.'",
+        "hostServesRequests": false
+      }
+    },
+    "TC-R4WEB-013": {
+      "inputs": ["configuration/azure.base.env.json", "inputs/vault/vault.legacy-fhirsdkprovider.secrets.json"],
+      "baselineStatus": "existing-behavior (FhirSdkProviderConfiguration.Validate; covered for in-memory sources by FhirSdkProviderConfigurationTests)",
+      "acceptance": {
+        "startupThrows": true,
+        "exceptionType": "System.InvalidOperationException",
+        "exactMessage": "'FhirServer:CoreFeatures:FhirSdkProvider' must be an object, not a single value. Set 'FhirServer:CoreFeatures:FhirSdkProvider:SystemDefault' instead."
+      }
+    },
+    "TC-R4WEB-014": {
+      "inputs": ["configuration/local.base.env.json", "configuration/endpoint-gate.cases.json#TC-R4WEB-014"],
+      "baselineStatus": "existing-behavior (probe P1)",
+      "baselineObserved": {
+        "exceptionType": "System.UriFormatException",
+        "message": "Invalid URI: The format of the URI could not be determined.",
+        "processExitCode": -532462766,
+        "listening": false
+      },
+      "acceptance": {
+        "startupThrows": true,
+        "eitherOf": [
+          "exceptionChain contains a System.UriFormatException",
+          "a message in exceptionChain contains the substring 'KeyVault:Endpoint'"
+        ],
+        "vaultRequests": 0,
+        "outboundRequests": 0,
+        "hostServesRequests": false
+      }
+    },
+    "TC-R4WEB-015": {
+      "inputs": ["configuration/local.base.env.json", "configuration/endpoint-gate.cases.json#TC-R4WEB-015"],
+      "baselineStatus": "existing-behavior (probe P2)",
+      "baselineObserved": {
+        "exceptionType": "System.UriFormatException",
+        "message": "Invalid URI: The format of the URI could not be determined.",
+        "processExitCode": -532462766,
+        "listening": false
+      },
+      "acceptance": {
+        "startupThrows": true,
+        "eitherOf": [
+          "exceptionChain contains a System.UriFormatException",
+          "a message in exceptionChain contains the substring 'KeyVault:Endpoint'"
+        ],
+        "vaultRequests": 0,
+        "outboundRequests": 0,
+        "hostServesRequests": false
+      }
+    },
+    "TC-R4WEB-016": {
+      "inputs": ["configuration/local.selection-variants.env.json#invalid-datastore"],
+      "baselineStatus": "existing-behavior (Startup.AddRuntimeConfiguration)",
+      "acceptance": {
+        "startupThrows": true,
+        "exceptionType": "System.InvalidOperationException",
+        "exactMessage": "Invalid data store type 'Bogus'.",
+        "vaultConfigurationProviders": 0,
+        "outboundRequests": 0
+      }
+    },
+    "TC-R4WEB-017": {
+      "inputs": ["configuration/local.selection-variants.env.json#legacy-fhirsdkprovider"],
+      "baselineStatus": "existing-behavior (probe P4)",
+      "baselineObserved": {
+        "exceptionType": "System.InvalidOperationException",
+        "message": "'FhirServer:CoreFeatures:FhirSdkProvider' must be an object, not a single value. Set 'FhirServer:CoreFeatures:FhirSdkProvider:SystemDefault' instead.",
+        "listening": false
+      },
+      "acceptance": {
+        "startupThrows": true,
+        "exceptionType": "System.InvalidOperationException",
+        "exactMessage": "'FhirServer:CoreFeatures:FhirSdkProvider' must be an object, not a single value. Set 'FhirServer:CoreFeatures:FhirSdkProvider:SystemDefault' instead.",
+        "vaultConfigurationProviders": 0,
+        "outboundRequests": 0
+      }
+    },
+    "TC-R4WEB-018": {
+      "inputs": ["configuration/local.missing-sql.env.json"],
+      "baselineStatus": "new-contract (the baseline already fails at host start, but its message does not name the setting)",
+      "baselineObserved": {
+        "phase": "host start (dependency resolution of Microsoft.Health.SqlServer.DefaultSqlConnectionBuilder), after Startup.ConfigureServices",
+        "exceptionType": "System.ArgumentNullException",
+        "message": "The SQL connection string cannot be null or white space. (Parameter 'options')",
+        "processExitCode": -532462766,
+        "listening": false
+      },
+      "acceptance": {
+        "startupThrows": true,
+        "hostServesRequests": false,
+        "messageInExceptionChainContainsAnyOf": ["SqlServer:ConnectionString", "SqlServer__ConnectionString"],
+        "vaultConfigurationProviders": 0,
+        "vaultClientsConstructed": 0,
+        "azureCredentialsConstructed": 0,
+        "outboundRequests": 0
+      }
+    },
+    "TC-R4WEB-019": {
+      "inputs": ["configuration/local.whitespace-sql.env.json"],
+      "baselineStatus": "new-contract (baseline: same ArgumentNullException as TC-R4WEB-018; whitespace is already rejected, but the message does not name the setting)",
+      "acceptance": {
+        "startupThrows": true,
+        "hostServesRequests": false,
+        "messageInExceptionChainContainsAnyOf": ["SqlServer:ConnectionString", "SqlServer__ConnectionString"],
+        "vaultConfigurationProviders": 0,
+        "azureCredentialsConstructed": 0,
+        "outboundRequests": 0
+      }
+    }
+  }
+}

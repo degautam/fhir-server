@@ -65,6 +65,8 @@ There are two ways by which one can set the source storage account to import fro
 
 The other option would be to use the `FhirServer__Operations__IntegrationDataStore__StorageAccountUri` setting with the URI of the storage account. For this option, we assume that the FHIR server has permissions to contribute data to the corresponding storage account. One way to achieve this (assuming you are running the FHIR server code in the App Service with Managed Identity enabled) would be to give the App Service `Storage Blob Data Contributor` permissions for the storage account of your choice.
 
+On Azure Local, set neither: the server imports from the site's S3 object store (SeaweedFS) selected by the `CONNECTION_STORAGE_*` values of the Radius connection `storage` (see [Bulk Export](BulkExport.md#s3-compatible-object-storage-on-azure-local)). Input URLs are then path-style URLs of that store and bucket, `<endpoint>/<bucket>/<key>`, for example `https://seaweedfs.example:8333/fhir.exports/import/Patient.ndjson`; other hosts and buckets are refused. Error files are written to the same bucket under `<errorContainerName>/`. S3 has no leases, so an input object isn't locked while it is imported; don't change it until the import completes.
+
 ---
 
 | :zap:! If you're doing custom deployments neither as a Linux app service or a custom Linux container, any nested JSON key structure in the app setting name like TaskHosting__Enabled needs to be configured in App Service as TaskHosting:Enabled for the key name. In other words, any __(double underscore) should be replaced by :(colon). |

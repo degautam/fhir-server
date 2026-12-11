@@ -7,3 +7,4 @@ using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")]
 [assembly: InternalsVisibleTo("Microsoft.Health.Fhir.R4.Web.UnitTests")]
+[assembly: InternalsVisibleTo("Microsoft.Health.Fhir.R4.Tests.Integration")]

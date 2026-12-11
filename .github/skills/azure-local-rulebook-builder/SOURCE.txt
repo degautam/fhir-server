@@ -1,0 +1,1 @@
+Copied from Azure-Samples/portability-patterns-library branch feature/porting-skills-and-rulebook-builder (uncommitted work on top of 999c1cd)

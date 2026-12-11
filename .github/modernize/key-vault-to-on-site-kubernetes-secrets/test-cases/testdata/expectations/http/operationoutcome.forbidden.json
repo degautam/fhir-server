@@ -1,0 +1,11 @@
+{
+  "description": "Expected 403 body for an authenticated caller with no data actions. 'id' carries the request correlation id: it must be present and non-empty, and its value is not compared.",
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "error",
+      "code": "forbidden",
+      "diagnostics": "Authorization failed."
+    }
+  ]
+}

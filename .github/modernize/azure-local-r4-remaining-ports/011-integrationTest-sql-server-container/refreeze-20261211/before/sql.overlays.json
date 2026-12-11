@@ -1,0 +1,84 @@
+{
+  "description": "SQL overlays (TC-SQL). Apply 'baseFile' first, then the overlay. Azure Local selection is the presence of CONNECTION_SQL_HOST (Radius connection named 'sql', azure-sql-to-sql-server-container skill). The application's own login comes from SQL_USERNAME / SQL_PASSWORD (Kubernetes Secret through containerEnvFromSecrets). Without CONNECTION_SQL_HOST, SqlServer:ConnectionString is used exactly as today (Azure default and the Key Vault port's Kubernetes Secret delivery). The SQL Server is mocked; no connection is opened.",
+  "overlays": {
+    "azure-msi": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": { "unset": [], "set": {} }
+    },
+    "local-connection-string-sql-login": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": { "unset": [], "set": {} },
+      "note": "Key Vault port shape: SqlServer__ConnectionString with a SQL login, from a Kubernetes Secret. Must keep working unchanged."
+    },
+    "local-parts": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString" ],
+        "set": {
+          "CONNECTION_SQL_HOST": "mssql.baseline.test",
+          "CONNECTION_SQL_PORT": "1433",
+          "CONNECTION_SQL_DATABASE": "fhir_azlocal",
+          "CONNECTION_SQL_USERNAME": "sa",
+          "CONNECTION_SQL_TLS": "required",
+          "SQL_USERNAME": "fhirapp",
+          "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}}",
+          "SSL_CERT_FILE": "{{TEMP_FILE:site-ca}}",
+          "SqlServer__Initialize": "true",
+          "SqlServer__AllowDatabaseCreation": "true",
+          "SqlServer__SchemaOptions__AutomaticUpdatesEnabled": "true"
+        }
+      }
+    },
+    "local-parts-special-password": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString" ],
+        "set": {
+          "CONNECTION_SQL_HOST": "mssql.baseline.test",
+          "CONNECTION_SQL_PORT": "1433",
+          "CONNECTION_SQL_DATABASE": "fhir_azlocal",
+          "CONNECTION_SQL_TLS": "required",
+          "SQL_USERNAME": "fhirapp",
+          "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}};Trust Server Certificate=True;Encrypt=False;Authentication=ActiveDirectoryMSI;'\"=ü李 "
+        }
+      },
+      "note": "The password contains ';', '=', quotes, keywords, non-ASCII and a trailing space. It must round-trip as the password only and must not change any other connection property."
+    },
+    "local-parts-missing-password": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString", "SQL_PASSWORD" ],
+        "set": { "CONNECTION_SQL_HOST": "mssql.baseline.test", "CONNECTION_SQL_PORT": "1433", "CONNECTION_SQL_DATABASE": "fhir_azlocal", "CONNECTION_SQL_TLS": "required", "SQL_USERNAME": "fhirapp" }
+      }
+    },
+    "local-parts-missing-database": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString", "CONNECTION_SQL_DATABASE" ],
+        "set": { "CONNECTION_SQL_HOST": "mssql.baseline.test", "CONNECTION_SQL_PORT": "1433", "CONNECTION_SQL_TLS": "required", "SQL_USERNAME": "fhirapp", "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}}" }
+      }
+    },
+    "local-parts-tls-optional": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString" ],
+        "set": { "CONNECTION_SQL_HOST": "mssql.baseline.test", "CONNECTION_SQL_PORT": "1433", "CONNECTION_SQL_DATABASE": "fhir_azlocal", "CONNECTION_SQL_TLS": "optional", "SQL_USERNAME": "fhirapp", "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}}" }
+      }
+    },
+    "local-parts-bad-port": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "SqlServer__ConnectionString" ],
+        "set": { "CONNECTION_SQL_HOST": "mssql.baseline.test", "CONNECTION_SQL_PORT": "14x3", "CONNECTION_SQL_DATABASE": "fhir_azlocal", "CONNECTION_SQL_TLS": "required", "SQL_USERNAME": "fhirapp", "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}}" }
+      }
+    },
+    "local-parts-with-connection-string": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": { "CONNECTION_SQL_HOST": "mssql.baseline.test", "CONNECTION_SQL_PORT": "1433", "CONNECTION_SQL_DATABASE": "fhir_azlocal", "CONNECTION_SQL_TLS": "required", "SQL_USERNAME": "fhirapp", "SQL_PASSWORD": "{{RANDOM:SQL_PASSWORD}}" }
+      },
+      "note": "azlocal.base.env.json already sets SqlServer__ConnectionString, so both shapes are present."
+    }
+  }
+}

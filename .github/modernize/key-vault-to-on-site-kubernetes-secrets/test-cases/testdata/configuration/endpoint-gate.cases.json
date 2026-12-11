@@ -1,0 +1,36 @@
+{
+  "description": "KeyVault:Endpoint gate inputs. Base environment for every row: configuration/local.base.env.json, with KeyVault:Endpoint supplied only as stated in the row.",
+  "cases": [
+    {
+      "testCase": "TC-R4WEB-001",
+      "delivery": "absent from JSON override, environment and command line (committed appsettings.json value null)",
+      "rawValue": null,
+      "expectedBranch": "local",
+      "expectedOutcome": "composition succeeds; zero vault providers"
+    },
+    {
+      "testCase": "TC-R4WEB-002",
+      "delivery": "command-line argument",
+      "commandLine": ["--KeyVault:Endpoint="],
+      "rawValue": "",
+      "expectedBranch": "local",
+      "expectedOutcome": "composition succeeds; zero vault providers"
+    },
+    {
+      "testCase": "TC-R4WEB-014",
+      "delivery": "environment variable KeyVault__Endpoint",
+      "environment": { "KeyVault__Endpoint": "not-a-uri" },
+      "rawValue": "not-a-uri",
+      "expectedBranch": "none (startup failure)",
+      "expectedOutcome": "startup fails before any vault request"
+    },
+    {
+      "testCase": "TC-R4WEB-015",
+      "delivery": "command-line argument (three space characters)",
+      "commandLine": ["--KeyVault:Endpoint=   "],
+      "rawValue": "   ",
+      "expectedBranch": "none (startup failure)",
+      "expectedOutcome": "startup fails before any vault request"
+    }
+  ]
+}

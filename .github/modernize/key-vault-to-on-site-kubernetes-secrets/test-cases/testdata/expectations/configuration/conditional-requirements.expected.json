@@ -1,0 +1,44 @@
+{
+  "description": "Expected outcomes for conditional secret requirements, disabled consumers and selection, on the local branch.",
+  "TC-R4WEB-020": {
+    "inputs": "configuration/local.identity-env-present.env.json",
+    "startupThrows": false,
+    "configuration": { "KeyVault:Endpoint": { "isNullOrEmpty": true } },
+    "boundaries": { "vaultConfigurationProviders": 0, "vaultClientsConstructed": 0, "azureCredentialsConstructed": 0, "outboundRequests": 0, "requestsToHost:identity.baseline.test": 0 }
+  },
+  "TC-R4WEB-021": {
+    "inputs": "configuration/local.disabled-consumers.env.json",
+    "startupThrows": false,
+    "hostStartedAndStopped": true,
+    "registrations": {
+      "IFhirRuntimeConfiguration": "AzureHealthDataServicesRuntimeConfiguration",
+      "IVectorSearchIndexer": "not registered",
+      "IEmbeddingClient": "not registered"
+    },
+    "boundaries": {
+      "vaultConfigurationProviders": 0,
+      "azureCredentialsConstructed": 0,
+      "cosmosClientsConstructed": 0,
+      "blobClientsConstructed": 0,
+      "containerRegistryRequests": 0,
+      "embeddingRequests": 0,
+      "telemetryExporters": 0,
+      "outboundRequests": 0
+    },
+    "noErrorNamesAnyOf": ["CosmosDb:Host", "CosmosDb:Key", "FhirServer:Operations:Export:StorageAccountConnection", "FhirServer:Operations:Export:StorageAccountUri", "FhirServer:Operations:IntegrationDataStore:StorageAccountConnection", "FhirServer:Operations:IntegrationDataStore:StorageAccountUri", "Telemetry:ConnectionString", "Telemetry:InstrumentationKey"]
+  },
+  "TC-R4WEB-022": {
+    "inputs": "configuration/local.cosmos-selected-no-sql.env.json",
+    "startupThrows": false,
+    "registrations": { "IFhirRuntimeConfiguration": "AzureApiForFhirRuntimeConfiguration" },
+    "noErrorNamesAnyOf": ["SqlServer:ConnectionString", "SqlServer__ConnectionString"],
+    "boundaries": { "vaultConfigurationProviders": 0, "cosmosRequestsOutsideSubstitute": 0, "outboundRequests": 0 }
+  },
+  "TC-R4WEB-034": {
+    "inputs": "configuration/local.selection-variants.env.json#datastore-casing",
+    "startupThrows": false,
+    "registrations": { "IFhirRuntimeConfiguration": "AzureHealthDataServicesRuntimeConfiguration" },
+    "configuration": { "SqlServer:ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_local_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-LOCAL-SQL-V1" },
+    "boundaries": { "vaultConfigurationProviders": 0, "outboundRequests": 0 }
+  }
+}

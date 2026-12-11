@@ -1,0 +1,16 @@
+{
+  "description": "Expected state for TC-R4WEB-003 (configuration/local.mixed-case-nesting.env.json).",
+  "configuration": {
+    "FhirServer:Operations:Export:StorageAccountConnection": "BASELINE-SENTINEL-LOCAL-EXPORT-LOWERCASE",
+    "FhirServer:Operations:IntegrationDataStore:StorageAccountConnection": "BASELINE-SENTINEL-LOCAL-IMPORT-UPPERCASE"
+  },
+  "boundOptions": {
+    "IOptions<ExportJobConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-LOCAL-EXPORT-LOWERCASE",
+    "IOptions<IntegrationDataStoreConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-LOCAL-IMPORT-UPPERCASE"
+  },
+  "boundaries": {
+    "vaultConfigurationProviders": 0,
+    "blobClientsConstructed": 0,
+    "outboundRequests": 0
+  }
+}

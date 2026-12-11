@@ -1,0 +1,215 @@
+{
+  "version": "1.0",
+  "taskSummaries": [
+    {
+      "id": "001-setupBaseline",
+      "type": "setupBaseline",
+      "goalStatus": {
+        "totalTestCases": 71,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Historical baseline: NU1903, missing exact SDK and 188 timezone failures; later authorized009 repairs resolved these. Original evidence retained, not retroactively called a clean baseline.",
+        "All16 external dependencies are mocked. Live protocols/TLS/cluster/disconnected restart remain UNVERIFIED.",
+        "44new contracts/27existing cases frozen. Formal011 changes only exact MSI8 and valid128-character SQL password fixture."
+      ],
+      "followUps": [
+        "Full original summary retained in013-integrationTest-azure-local-hosting/summary-before013.json; taskSummary and001 baseline-summary.md unchanged.",
+        "Preserve frozen TC-HOST and all protected paths; no cloud fallback, security bypass or changed discovery gates.",
+        "001-008 times are historical recorded task intervals, not a reconstruction of unrecorded active work."
+      ]
+    },
+    {
+      "id": "002-transform-application-insights-to-opentelemetry-otlp",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Application Insights/Azure Monitor retained for Azure",
+        "migrationTo": "Configuration-selected local OTLP or None; Prometheus unchanged"
+      },
+      "risks": ["Live Collector wire/TLS validation UNVERIFIED; Azure defaults retained."],
+      "followUps": ["Evidence:002 taskSummary and003 verification-summary.md. No successful migration task reexecuted by013."]
+    },
+    {
+      "id": "003-integrationTest-telemetry-otlp",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 10,
+        "passed": 10,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Mocked Collector/identity/ingestion/SQL/Blob/Cosmos only. Live OTLP, site-CA TLS and Azure delivery UNVERIFIED; reflection-based SDK seams may require upkeep.",
+        "Historical D-1: frozen TC-OTEL omits issuer discovery for metadata. Tests allow only that exact substituted request; baseline unchanged. Protocol precondition http/protobuf remains explicit.",
+        "Historical003 SDK/audit/timezone failures remain evidence; later009 repairs resolve current strict build/units, not earlier outcomes."
+      ],
+      "followUps": [
+        "013 regression reran11theory-expanded tests:11passed. Frozen10methods/cases retained; current run counts documented separately.",
+        "Keep D-1 and protocol follow-up visible; no unauthorized re-freeze. Prometheus endpoint serving remains outside frozen TC009 composition-only coverage.",
+        "Full historical risks/follow-ups:013/summary-before013.json and003 verification-summary.md."
+      ]
+    },
+    {
+      "id": "004-transform-entra-id-to-keycloak-oidc",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Entra sign-in retained for Azure",
+        "migrationTo": "Configured Keycloak OIDC with existing JWT/RBAC/SMART checks; non-Entra discovery fails closed"
+      },
+      "risks": ["Live AD federation, mappers, key rotation and site-CA TLS UNVERIFIED."],
+      "followUps": ["Evidence:004 taskSummary,docs/Authentication.md and005 verification-summary.md."]
+    },
+    {
+      "id": "005-integrationTest-keycloak-oidc",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 14,
+        "passed": 14,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "In-process issuer/JWKS and synthetic signed tokens only. Live Keycloak/AD/mappers/TLS/key rotation UNVERIFIED.",
+        "Existing nested discovery retries can take4.4minutes per failed discovery. TC013 virtualizes only waits; real outage latency UNVERIFIED.",
+        "Polly process-wide wait seam is nonparallel/restored; SDK changes may require upkeep. Original draft/discrimination evidence and historical failures remain archived."
+      ],
+      "followUps": [
+        "013 regression14/14passed; production authentication/authorization retained. Real service acceptance remains a platform follow-up.",
+        "Bounded discovery retry is a separate future change, not a test workaround. TC-OTEL D-1 follow-up remains explicit.",
+        "Full historical evidence:005 verification-summary.md and013/summary-before013.json."
+      ]
+    },
+    {
+      "id": "006-transform-managed-identity-to-keycloak-or-kubernetes-secrets",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Azure managed/default identity retained for Azure",
+        "migrationTo": "Keycloak service-account selection; SQL/S3 native credentials from site Secrets"
+      },
+      "risks": ["Live projected-token exchange/rotation/TLS UNVERIFIED. Local deployments must provide all three exact IDENTITY_* settings."],
+      "followUps": ["Evidence:006 taskSummary and007 verification-summary.md; native SQL/S3 implementations completed by008/010."]
+    },
+    {
+      "id": "007-integrationTest-service-credentials",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 10,
+        "passed": 10,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Mocked token endpoint/mounts only. Real signed-JWT exchange, projection/rotation and site-CA TLS UNVERIFIED.",
+        "Azure.Identity types are forwarded into Azure.Core; namespace-aware construction checks matter. Some006 assembly-only checks are vacuous alone but backed by exact types.",
+        "Absent IDENTITY_* retains Azure registrations. Historical discrimination copy reached IMDS/developer credentials; no token obtained. Local production must supply exact Pack settings."
+      ],
+      "followUps": [
+        "013 reran11theory-expanded tests:11passed. Native storage/SQL mappings also rerun via S3/SQL categories.",
+        "Future discrimination checks must exclude developer sign-ins. Strengthen006 assembly-only assertions in a separately scoped test change.",
+        "Full original risks/follow-ups preserved in007 verification-summary.md and013/summary-before013.json."
+      ]
+    },
+    {
+      "id": "008-transform-azure-blob-storage-to-seaweedfs-s3",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Azure Blob interfaces/implementations retained for Azure",
+        "migrationTo": "SeaweedFS S3 selection, export/import/anonymization with native Secret credentials"
+      },
+      "risks": ["Live SeaweedFS multipart/range/ETag/TLS compatibility UNVERIFIED; documented lease/append differences retained."],
+      "followUps": ["Evidence:008 taskSummary and009 verification-summary.md;013 reran all18S3 integration cases."]
+    },
+    {
+      "id": "009-integrationTest-s3-object-storage",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 18,
+        "passed": 18,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Live SeaweedFS wire/auth/TLS UNVERIFIED: approved mocked-only acceptance.",
+        "Cumulative4029.1653955s retained, including attempt3 reported772.417s uncertainty; no invented attempt3 final timestamp or active duration."
+      ],
+      "followUps": [
+        "013 regression S3 18/18passed; full Core1842/1842passed. Prior dependency, timezone, collection and provider-isolation repairs preserved.",
+        "Attempt6 2026-12-11T13:14:55.2446594+05:30 to2026-12-11T13:23:45.9703570+05:30;elapsed530.7256976s.",
+        "Evidence:009 verification-summary.md and013 consolidated report; original summary archived byte-for-byte before schema normalization."
+      ]
+    },
+    {
+      "id": "010-transform-azure-sql-to-sql-server-container",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Azure SQL with Entra/managed identity retained for Azure",
+        "migrationTo": "SQL Server2025+ native login with verified TLS; R4/shared offline acceptance"
+      },
+      "risks": [
+        "Real SQL2025/login/site-CA TLS/schema execution UNVERIFIED; approved offline criteria only.",
+        "Original010 summary's frozen enum concern was resolved by formal011 correction to exact MSI8, not by changing Azure authentication."
+      ],
+      "followUps": [
+        "Attempt1 2026-12-11T13:57:36.1451870+05:30 to2026-12-11T14:17:06.8342465+05:30;elapsed/cumulative1170.6890595s unchanged.",
+        "010 taskSummary/verification-summary.md unchanged; historical tool limitations remain archived, not current gate exemptions."
+      ]
+    },
+    {
+      "id": "011-integrationTest-sql-server-container",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 10,
+        "passed": 10,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Live SQL2025+/schema/login/site-CA TLS/Secret delivery UNVERIFIED; mocked-only acceptance.",
+        "Formal re-freeze history preserves original and amended TC001 exact MSI8/TC005 maximum-valid128-character fixture."
+      ],
+      "followUps": [
+        "013 SQL10/10passed; full SQL1685/1685passed. Exact re-freeze artifacts remain untouched.",
+        "Attempt1346.7834407s;attempt21105.0285330s;cumulative1451.8119737s unchanged. Gaps excluded.",
+        "Attempt2 start2026-12-11T14:34:37.7677775+05:30;end2026-12-11T14:53:02.7963105+05:30. Evidence:011 verification-summary.md."
+      ]
+    },
+    {
+      "id": "012-transform-container-apps-app-service-to-aks-radius",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Azure App Service/Container Apps hosting retained unchanged",
+        "migrationTo": "Separate R4 Radius portable container/route definition for Azure Local; offline acceptance"
+      },
+      "risks": [
+        "Live image/cluster/Recipe/Secret delivery/ingress/service protocols/disconnected restart UNVERIFIED; site must supply prerequisites.",
+        "Telemetry/identity use Pack otlpEndpoint/oauthIssuer; no invented portable types. Storage credentials via containerEnvFromSecrets only.",
+        "Health preserves initial Degraded=200, not strict readiness. Existing gated forwarding reused; auth remains enabled."
+      ],
+      "followUps": [
+        "Definition deploy/azure-local/r4/app.bicep unchanged by013;013 reran cached Bicep/static and full composed hosting regression.",
+        "Start2026-12-11T14:54:55.4244009+05:30;end2026-12-11T15:09:49.5809366+05:30;elapsed/cumulative894.1565357s unchanged.",
+        "Full012 evidence retained in012 verification-summary.md; no migration/deployment/resource work reexecuted."
+      ]
+    },
+    {
+      "id": "013-integrationTest-azure-local-hosting",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 9,
+        "passed": 9,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Live protocols/SQL2025/schema/site-CA TLS, rad deploy/cluster/Secret delivery and disconnected restart UNVERIFIED. Approved offline/mock acceptance only.",
+        "CVE tool fetch failed; consistency tool empty diff. Explicit strict SDK11.0.100 build/tests and manual scoped review independently verified.",
+        "Frozen TaskHosting=false and mocked SQL workers retained; non-SQL hosted services run. No claim of live background DB/cluster operation."
+      ],
+      "followUps": [
+        "013start2026-12-11T15:11:45.0068137+05:30;end2026-12-11T15:38:29.5362171+05:30;elapsed/cumulative1604.5294034s. Report:013/verification-summary.md;attempt-1-timing.json;TestResults/013-attempt1-*.",
+        "All13 tasks available SUCCESS;116/116 integration regression tests. Required units5838pass/10unchanged skips;extra R4Core2408pass/1existing skip.",
+        "No deployment/image/cluster/resource or VCS mutation. Leave all edits uncommitted for user review on supplied branch."
+      ]
+    }
+  ]
+}

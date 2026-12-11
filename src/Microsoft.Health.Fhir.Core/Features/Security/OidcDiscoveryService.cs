@@ -13,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using EnsureThat;
 using Microsoft.Extensions.Logging;
+using Microsoft.Health.Fhir.Core.Exceptions;
 using Polly;
 using Polly.Retry;
 
@@ -20,12 +21,19 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
 {
     /// <summary>
     /// Discovers OAuth2 authorization and token endpoints via OIDC discovery,
-    /// with an Entra ID fallback when discovery is unavailable.
+    /// with an Entra ID fallback when discovery is unavailable for an Entra ID authority.
+    /// For any other OpenID Connect issuer (for example a Keycloak realm on Azure Local) there is no fallback:
+    /// a failed discovery throws <see cref="OpenIdConfigurationException"/>.
     /// Registered as a singleton so that cached results are shared across all consumers.
     /// </summary>
     // TODO: Update DefaultTokenIntrospectionService to use this shared service in a follow-up PR.
     public class OidcDiscoveryService : IOidcDiscoveryService
     {
+        // Named in log messages instead of the authority value, so no endpoint is logged for a non-Entra issuer.
+        private const string AuthoritySettingName = "FhirServer:Security:Authentication:Authority";
+
+        private const string IsEntraIdContextKey = "IsEntraIdAuthority";
+
         private static readonly TimeSpan DefaultCacheDuration = TimeSpan.FromHours(24);
 
         private readonly IHttpClientFactory _httpClientFactory;
@@ -59,8 +67,22 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
                     3,
                     retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt))
                         + TimeSpan.FromMilliseconds(RandomNumberGenerator.GetInt32(0, 1000)),
-                    onRetry: (outcome, delay, retryCount, _) =>
+                    onRetry: (outcome, delay, retryCount, context) =>
                     {
+                        if (context.TryGetValue(IsEntraIdContextKey, out object isEntraId) && isEntraId is false)
+                        {
+                            // Not an Entra ID authority (for example a Keycloak realm on Azure Local): the exception message can
+                            // contain the issuer's host name, so log only its type, never the endpoint.
+                            _logger.LogWarning(
+                                "OIDC discovery retry {RetryCount} after {Delay}ms for the configured authority ({AuthoritySetting}). Status: {StatusCode}. Error: {ErrorType}",
+                                retryCount,
+                                (int)delay.TotalMilliseconds,
+                                AuthoritySettingName,
+                                outcome.Result?.StatusCode,
+                                outcome.Exception?.GetType().Name);
+                            return;
+                        }
+
                         _logger.LogWarning(
                             outcome.Exception,
                             "OIDC discovery retry {RetryCount} after {Delay}ms. Status: {StatusCode}",
@@ -93,13 +115,18 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
 
         private async Task<(Uri AuthorizationEndpoint, Uri TokenEndpoint, string Issuer, string JwksUri)> DiscoverEndpointsAsync(string authority, CancellationToken cancellationToken)
         {
+            // The Entra ID URL pattern is a fallback for Entra ID authorities only. For any other OpenID Connect issuer
+            // (for example a Keycloak realm on Azure Local) a failed discovery is reported as such, with no fallback.
+            bool isEntraIdAuthority = EntraIdAuthority.IsEntraIdAuthority(authority);
+
             try
             {
                 string openIdConfigUrl = authority + "/.well-known/openid-configuration";
 
                 using HttpClient httpClient = _httpClientFactory.CreateClient();
                 using HttpResponseMessage response = await _retryPolicy.ExecuteAsync(
-                    ct => httpClient.GetAsync(new Uri(openIdConfigUrl), ct),
+                    (_, ct) => httpClient.GetAsync(new Uri(openIdConfigUrl), ct),
+                    new Polly.Context { [IsEntraIdContextKey] = isEntraIdAuthority },
                     cancellationToken);
                 response.EnsureSuccessStatusCode();
 
@@ -116,23 +143,38 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
                     return (new Uri(authEndpoint), new Uri(tokenEndpoint), issuer, jwksUri);
                 }
 
-                _logger.LogWarning("OIDC discovery document at {Url} did not contain authorization_endpoint or token_endpoint. Falling back to Entra ID URL pattern.", openIdConfigUrl);
+                if (isEntraIdAuthority)
+                {
+                    _logger.LogWarning("OIDC discovery document at {Url} did not contain authorization_endpoint or token_endpoint. Falling back to Entra ID URL pattern.", openIdConfigUrl);
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "The OIDC discovery document of the configured authority ({AuthoritySetting}) did not contain authorization_endpoint or token_endpoint. The authority is not a Microsoft Entra ID authority, so no fallback endpoints are used.",
+                        AuthoritySettingName);
+                }
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException || ex is JsonException || ex is UriFormatException)
             {
-                _logger.LogWarning(ex, "Failed to fetch OIDC discovery document for authority {Authority}. Falling back to Entra ID URL pattern.", authority);
+                if (isEntraIdAuthority)
+                {
+                    _logger.LogWarning(ex, "Failed to fetch OIDC discovery document for authority {Authority}. Falling back to Entra ID URL pattern.", authority);
+                }
+                else
+                {
+                    // The exception message can contain the issuer's host name, so log only its type, never the endpoint.
+                    _logger.LogWarning(
+                        "Failed to fetch the OIDC discovery document of the configured authority ({AuthoritySetting}). Error: {ErrorType}, status: {StatusCode}. The authority is not a Microsoft Entra ID authority, so no fallback endpoints are used.",
+                        AuthoritySettingName,
+                        ex.GetType().Name,
+                        (ex as HttpRequestException)?.StatusCode);
+                }
             }
-            catch (TaskCanceledException ex)
+
+            if (!isEntraIdAuthority)
             {
-                _logger.LogWarning(ex, "Failed to fetch OIDC discovery document for authority {Authority}. Falling back to Entra ID URL pattern.", authority);
-            }
-            catch (JsonException ex)
-            {
-                _logger.LogWarning(ex, "Failed to fetch OIDC discovery document for authority {Authority}. Falling back to Entra ID URL pattern.", authority);
-            }
-            catch (UriFormatException ex)
-            {
-                _logger.LogWarning(ex, "Failed to fetch OIDC discovery document for authority {Authority}. Falling back to Entra ID URL pattern.", authority);
+                // No fallback to Entra ID (or any other) endpoints for a non-Entra issuer.
+                throw new OpenIdConfigurationException();
             }
 
             // Fallback: assume Entra ID URL pattern

@@ -1,0 +1,13 @@
+{
+  "description": "HTTP requests used across sections. Paths are relative to the TestServer base address http://localhost/. '<token:NAME>' means a bearer token minted at runtime from inputs/tokens/NAME.claims.json (rule R10). Never place a token in the URL.",
+  "requests": {
+    "metadata": { "method": "GET", "path": "/metadata", "headers": { "Accept": "application/fhir+json" } },
+    "health": { "method": "GET", "path": "/health/check", "headers": {} },
+    "smart-configuration": { "method": "GET", "path": "/.well-known/smart-configuration", "headers": { "Accept": "application/json" } },
+    "read-patient-001-anonymous": { "method": "GET", "path": "/Patient/azlocal-patient-001", "headers": { "Accept": "application/fhir+json" } },
+    "read-patient-001": { "method": "GET", "path": "/Patient/azlocal-patient-001", "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <token:NAME>" } },
+    "read-patient-002": { "method": "GET", "path": "/Patient/azlocal-patient-002", "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <token:NAME>" } },
+    "aad-proxy-authorize": { "method": "GET", "path": "/AadSmartOnFhirProxy/authorize?response_type=code&client_id=baseline-client&redirect_uri=https%3A%2F%2Fapp.baseline.test%2Fcallback&scope=patient%2FPatient.read%20launch%2Fpatient&state=baseline-state&aud=fhir-api", "headers": {} },
+    "smart-configuration-forwarded": { "method": "GET", "path": "/.well-known/smart-configuration", "headers": { "Accept": "application/json", "X-Forwarded-Proto": "https", "X-Forwarded-Host": "fhir.site.baseline.test" } }
+  }
+}

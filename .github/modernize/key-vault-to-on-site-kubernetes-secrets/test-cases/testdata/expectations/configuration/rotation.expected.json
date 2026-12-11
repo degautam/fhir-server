@@ -1,0 +1,36 @@
+{
+  "description": "Expected values for the restart-to-rotate cases. Neither branch hot-reloads a secret-backed value during the process lifetime. A restart (new host composition) picks up the new value.",
+  "local": {
+    "testCase": "TC-R4WEB-023",
+    "inputs": "configuration/local.rotation.env.json",
+    "afterPhase1": {
+      "IConfiguration[SqlServer:ConnectionString]": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_local_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-ROTATION-V1",
+      "IOptions<ExportJobConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-ROTATION-EXPORT-V1"
+    },
+    "afterPhase2_sameHost": {
+      "IConfiguration[SqlServer:ConnectionString]": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_local_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-ROTATION-V1",
+      "IOptions<ExportJobConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-ROTATION-EXPORT-V1"
+    },
+    "afterPhase3_newHost": {
+      "IConfiguration[SqlServer:ConnectionString]": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_local_v2;Encrypt=True;Application Name=BASELINE-SENTINEL-ROTATION-V2",
+      "IOptions<ExportJobConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-ROTATION-EXPORT-V2"
+    },
+    "boundaries": { "vaultConfigurationProviders": 0, "outboundRequests": 0 }
+  },
+  "azure": {
+    "testCase": "TC-R4WEB-024",
+    "inputs": ["configuration/azure.base.env.json", "inputs/vault/vault.v1.secrets.json", "inputs/vault/vault.v2.secrets.json"],
+    "afterFirstComposition_vaultV1": {
+      "IConfiguration[SqlServer:ConnectionString]": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_kv_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-KV-SQL-V1",
+      "vaultListOperationsTotal": 1
+    },
+    "afterVaultSwitchedToV2_sameHost": {
+      "IConfiguration[SqlServer:ConnectionString]": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_kv_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-KV-SQL-V1",
+      "vaultListOperationsTotal": 1
+    },
+    "afterSecondComposition_newHost": {
+      "IConfiguration[SqlServer:ConnectionString]": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_kv_v2;Encrypt=True;Application Name=BASELINE-SENTINEL-KV-SQL-V2",
+      "vaultListOperationsTotal": 2
+    }
+  }
+}

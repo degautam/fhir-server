@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "coordinator": "planning-coordinator",
+  "status": "generated-with-warnings",
+  "workspace": "C:\\workspaceprnew\\fhir-server",
+  "language": "dotnet",
+  "assessment": "skipped-as-requested",
+  "planPath": ".github/modernize/key-vault-to-on-site-kubernetes-secrets/plan.md",
+  "tasksPath": ".github/modernize/key-vault-to-on-site-kubernetes-secrets/.metadata/tasks.json",
+  "compliancePath": ".github/modernize/key-vault-to-on-site-kubernetes-secrets/rulebook-compliance.md",
+  "taskCount": 3,
+  "tasks": [
+    {
+      "id": "001-setupBaseline",
+      "type": "setupBaseline",
+      "dependencies": [],
+      "snapshotFolder": "src"
+    },
+    {
+      "id": "002-transform-key-vault-to-on-site-kubernetes-secrets",
+      "type": "transform",
+      "dependencies": [],
+      "skill": {
+        "name": "azure-key-vault-to-secret-store-extension",
+        "location": "project"
+      }
+    },
+    {
+      "id": "003-integrationTest",
+      "type": "integrationTest",
+      "dependencies": [
+        "001-setupBaseline",
+        "002-transform-key-vault-to-on-site-kubernetes-secrets"
+      ]
+    }
+  ],
+  "scope": {
+    "localHost": "R4",
+    "dependency": "Azure Key Vault secrets",
+    "target": "Kubernetes Secrets created on site",
+    "retainAzureSupport": true,
+    "integrationDependencies": "mocked",
+    "secretStoreExtension": false,
+    "infrastructure": false,
+    "deployment": false,
+    "containerization": false,
+    "securityOrCveTasks": false,
+    "otherDependencyMigrations": false
+  },
+  "validation": {
+    "json": "passed",
+    "effectiveDocumentedTaskConstraints": "passed",
+    "taskScopeAndDag": "passed",
+    "projectSkillAndSnapshotPath": "passed",
+    "strictInstalledTaskSchema": "failed-installed-schema-defect",
+    "automatedRulebookCompliance": "skipped-skill-unavailable",
+    "manualRulebookTraceability": "completed",
+    "build": "not-run-planning-only",
+    "unitTests": "not-run-planning-only",
+    "integrationTests": "not-run-planning-only"
+  },
+  "warnings": [
+    "The installed tasks schema closes both taskBase and type-specific allOf branches, rejecting each other's documented fields. Effective documented-field validation passed; strict installed-schema validation did not. The installed schema was not modified.",
+    "Automated validate-rulebook-compliance is unavailable; direct rulebook traceability is saved in rulebook-compliance.md.",
+    "Mocked tests cannot verify live Key Vault authentication, Kubernetes secret delivery/rotation, wire compatibility or disconnected workload restart.",
+    "This secrets-only increment does not establish full-host disconnected readiness; the other rulebook dependency ports remain deferred."
+  ],
+  "preview": {
+    "status": "skipped",
+    "reason": "No markdown preview tool is available."
+  },
+  "needsInput": false,
+  "approval": {
+    "required": true,
+    "owner": "top-level Execute/Review flow",
+    "readyForApproval": true,
+    "executionAuthorized": false
+  },
+  "execution": {
+    "started": false,
+    "sourceModified": false,
+    "baselineCaptured": false,
+    "resourcesProvisioned": false
+  }
+}

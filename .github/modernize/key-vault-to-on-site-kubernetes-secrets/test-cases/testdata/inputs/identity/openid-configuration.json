@@ -1,0 +1,10 @@
+{
+  "issuer": "https://idp.baseline.test",
+  "authorization_endpoint": "https://idp.baseline.test/oauth2/authorize",
+  "token_endpoint": "https://idp.baseline.test/oauth2/token",
+  "jwks_uri": "https://idp.baseline.test/discovery/keys",
+  "response_types_supported": ["code"],
+  "subject_types_supported": ["public"],
+  "id_token_signing_alg_values_supported": ["RS256"],
+  "scopes_supported": ["openid", "fhirUser"]
+}
