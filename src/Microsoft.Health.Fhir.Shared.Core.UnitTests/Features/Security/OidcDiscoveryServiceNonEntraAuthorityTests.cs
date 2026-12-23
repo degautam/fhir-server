@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Health.Fhir.Core.Configs;
 using Microsoft.Health.Fhir.Core.Exceptions;
 using Microsoft.Health.Fhir.Core.Features.Security;
 using Microsoft.Health.Fhir.Tests.Common;
@@ -124,12 +125,52 @@ namespace Microsoft.Health.Fhir.Core.UnitTests.Features.Security
             Assert.Equal(authority + "/discovery/v2.0/keys", jwksUri);
         }
 
-        private static OidcDiscoveryService CreateService(HttpMessageHandler handler, out RecordingLogger logger)
+        [Fact]
+        public async Task GivenAKeycloakRealmWithAMetadataAddress_WhenResolved_ThenTheDocumentIsReadThereAndEndpointsAreAdvertisedUnderTheAuthority()
+        {
+            // Users reach Keycloak at its public address (the issuer); the server reads discovery in the cluster. Keycloak
+            // reports back-channel endpoints at the address the request came to, so they are mapped back to the authority.
+            const string InternalRealm = "https://keycloak.platform.svc.cluster.local:8443/realms/fhir";
+            var handler = new RecordingHandler(_ => Json(
+                $@"{{
+                    ""issuer"": ""{KeycloakAuthority}"",
+                    ""authorization_endpoint"": ""{KeycloakAuthority}/protocol/openid-connect/auth"",
+                    ""token_endpoint"": ""{InternalRealm}/protocol/openid-connect/token"",
+                    ""jwks_uri"": ""{InternalRealm}/protocol/openid-connect/certs""
+                }}"));
+            var authentication = new AuthenticationConfiguration { Authority = KeycloakAuthority + "/", MetadataAddress = InternalRealm + "/.well-known/openid-configuration" };
+            OidcDiscoveryService service = CreateService(handler, out _, authentication);
+
+            var (authEndpoint, tokenEndpoint, issuer, jwksUri) = await service.ResolveEndpointsAsync(KeycloakAuthority);
+
+            Assert.Equal(new[] { InternalRealm + "/.well-known/openid-configuration" }, handler.Requests);
+            Assert.Equal(KeycloakAuthority + "/protocol/openid-connect/auth", authEndpoint.ToString());
+            Assert.Equal(KeycloakAuthority + "/protocol/openid-connect/token", tokenEndpoint.ToString());
+            Assert.Equal(KeycloakAuthority, issuer);
+            Assert.Equal(KeycloakAuthority + "/protocol/openid-connect/certs", jwksUri);
+        }
+
+        [Fact]
+        public async Task GivenAMetadataAddress_WhenAnotherAuthorityIsResolved_ThenItsOwnDiscoveryDocumentIsRead()
+        {
+            const string OtherAuthority = "https://smart.unit.test/realms/apps";
+            var handler = new RecordingHandler(_ => Json(
+                $@"{{""authorization_endpoint"": ""{OtherAuthority}/auth"", ""token_endpoint"": ""{OtherAuthority}/token""}}"));
+            var authentication = new AuthenticationConfiguration { Authority = KeycloakAuthority, MetadataAddress = "https://internal.unit.test/realms/fhir/.well-known/openid-configuration" };
+            OidcDiscoveryService service = CreateService(handler, out _, authentication);
+
+            var (authEndpoint, _, _, _) = await service.ResolveEndpointsAsync(OtherAuthority);
+
+            Assert.Equal(new[] { OtherAuthority + "/.well-known/openid-configuration" }, handler.Requests);
+            Assert.Equal(OtherAuthority + "/auth", authEndpoint.ToString());
+        }
+
+        private static OidcDiscoveryService CreateService(HttpMessageHandler handler, out RecordingLogger logger, AuthenticationConfiguration authentication = null)
         {
             var httpClientFactory = Substitute.For<IHttpClientFactory>();
             httpClientFactory.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(handler, disposeHandler: false));
             logger = new RecordingLogger();
-            return new OidcDiscoveryService(httpClientFactory, logger, TimeSpan.FromHours(24));
+            return new OidcDiscoveryService(httpClientFactory, logger, TimeSpan.FromHours(24), authentication);
         }
 
         private static HttpResponseMessage Json(string json)

@@ -36,6 +36,9 @@ param publicHost string
 @minValue(2)
 param replicas int = 2
 
+@description('Optional address of the identity provider\'s discovery document when the server must read it from a different address than the token issuer, for example Keycloak\'s in-cluster https://<service>.<namespace>.svc.cluster.local:8443/realms/<realm>/.well-known/openid-configuration while users reach Keycloak at its public address. Empty: read it from the authority.')
+param identityMetadataAddress string = ''
+
 var imageDigest = last(split(image, '@sha256:'))
 var validDigest = length(imageDigest) == 64 && empty(filter(range(0, length(imageDigest)), i => !contains('0123456789abcdef', substring(imageDigest, i, 1))))
 var pinnedImage = startsWith(image, '${siteRegistry}/') && contains(image, '@sha256:') && validDigest
@@ -126,6 +129,7 @@ resource server 'Radius.Compute/containers@2025-08-01-preview' = {
           // Do not expand CONNECTION_* or Recipe Pack plain env here: those are emitted LATER.
           FhirServer__Security__Authentication__Authority: { value: '$(FHIR_AUTHORITY)' }
           FhirServer__Security__Authentication__Audience: { value: '$(FHIR_AUDIENCE)' }
+          FhirServer__Security__Authentication__MetadataAddress: { value: identityMetadataAddress }
           FhirServer__Operations__ConvertData__Enabled: { value: 'false' }
           // Empty committed lists remain empty; do not merge any Azure deployment overrides.
           FhirServer__Operations__ConvertData__ContainerRegistryServers: { value: '' }

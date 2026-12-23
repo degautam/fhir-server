@@ -81,6 +81,42 @@ namespace Microsoft.Health.Fhir.Shared.Web.UnitTests
             OidcAuthenticationSettings.Validate(CreateSecurityConfiguration(false, "http://keycloak.unit.test/realms/fhir", null));
         }
 
+        [Theory]
+        [InlineData("http://keycloak.platform.unit.test/realms/" + Sentinel + "/.well-known/openid-configuration")]
+        [InlineData("keycloak.platform.unit.test/realms/" + Sentinel)]
+        public void GivenAKeycloakRealm_WhenTheMetadataAddressIsNotAnAbsoluteHttpsUri_ThenValidationFailsNamingTheSettingWithoutItsValue(string metadataAddress)
+        {
+            InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+                () => OidcAuthenticationSettings.Validate(CreateSecurityConfiguration(true, KeycloakAuthority, KeycloakAudience, metadataAddress)));
+
+            Assert.Contains("'FhirServer__Security__Authentication__MetadataAddress'", exception.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(Sentinel, exception.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("keycloak.platform.unit.test", exception.Message, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public void GivenAKeycloakRealmWithAMetadataAddress_WhenConfiguringServices_ThenSigningKeysComeFromThereAndTheIssuerIsUnchanged()
+        {
+            const string metadataAddress = "https://keycloak.platform.unit.test:8443/realms/fhir/.well-known/openid-configuration";
+            IConfiguration configuration = BuildConfiguration(KeycloakAuthority, KeycloakAudience, metadataAddress: metadataAddress);
+            var services = new ServiceCollection();
+            services.AddSingleton(configuration);
+            services.AddLogging();
+
+            new Startup(configuration).ConfigureServices(services);
+
+            using ServiceProvider provider = services.BuildServiceProvider();
+            JwtBearerOptions options = provider.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>().Get(JwtBearerDefaults.AuthenticationScheme);
+            Assert.Equal(KeycloakAuthority, options.Authority);
+            Assert.Equal(metadataAddress, options.MetadataAddress);
+            Assert.Equal(KeycloakAudience, options.Audience);
+            Assert.True(options.RequireHttpsMetadata);
+            Assert.True(options.TokenValidationParameters.ValidateIssuer);
+            Assert.Equal(
+                $"Bearer authorization_uri=\"{KeycloakAuthority}\", resource_id=\"{KeycloakAudience}\", realm=\"{KeycloakAudience}\"",
+                options.Challenge);
+        }
+
         [Fact]
         public void GivenAKeycloakRealm_WhenConfiguringServices_ThenTheJwtBearerHandlerValidatesAgainstTheRealmWithUnchangedClaims()
         {
@@ -143,7 +179,7 @@ namespace Microsoft.Health.Fhir.Shared.Web.UnitTests
             Assert.True(provider.GetRequiredService<IOptions<SecurityConfiguration>>().Value.EnableAadSmartOnFhirProxy);
         }
 
-        private static SecurityConfiguration CreateSecurityConfiguration(bool enabled, string authority, string audience)
+        private static SecurityConfiguration CreateSecurityConfiguration(bool enabled, string authority, string audience, string metadataAddress = null)
         {
             return new SecurityConfiguration
             {
@@ -152,11 +188,12 @@ namespace Microsoft.Health.Fhir.Shared.Web.UnitTests
                 {
                     Authority = authority,
                     Audience = audience,
+                    MetadataAddress = metadataAddress,
                 },
             };
         }
 
-        private static IConfiguration BuildConfiguration(string authority, string audience, bool enableAadSmartOnFhirProxy = false)
+        private static IConfiguration BuildConfiguration(string authority, string audience, bool enableAadSmartOnFhirProxy = false, string metadataAddress = null)
         {
             var settings = new Dictionary<string, string>
             {
@@ -169,6 +206,7 @@ namespace Microsoft.Health.Fhir.Shared.Web.UnitTests
                 ["FhirServer:Security:EnableAadSmartOnFhirProxy"] = enableAadSmartOnFhirProxy.ToString(),
                 ["FhirServer:Security:Authentication:Authority"] = authority,
                 ["FhirServer:Security:Authentication:Audience"] = audience,
+                ["FhirServer:Security:Authentication:MetadataAddress"] = metadataAddress,
             };
 
             return new ConfigurationBuilder().AddInMemoryCollection(settings.Where(s => s.Value != null)).Build();

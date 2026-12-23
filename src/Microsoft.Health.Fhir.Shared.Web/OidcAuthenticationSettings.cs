@@ -52,6 +52,16 @@ namespace Microsoft.Health.Fhir.Shared.Web
         public const string AudienceEnvironmentVariableName = "FhirServer__Security__Authentication__Audience";
 
         /// <summary>
+        /// The configuration key of the optional discovery document address (for example Keycloak's in-cluster address).
+        /// </summary>
+        public const string MetadataAddressSettingName = "FhirServer:Security:Authentication:MetadataAddress";
+
+        /// <summary>
+        /// The environment variable form of <see cref="MetadataAddressSettingName"/>.
+        /// </summary>
+        public const string MetadataAddressEnvironmentVariableName = "FhirServer__Security__Authentication__MetadataAddress";
+
+        /// <summary>
         /// Checks the sign-in settings when security is enabled and the authority is an OpenID Connect issuer other than
         /// Microsoft Entra ID: the authority must be an absolute <c>https</c> URI and the audience must be set.
         /// </summary>
@@ -85,6 +95,16 @@ namespace Microsoft.Health.Fhir.Shared.Web
             {
                 throw new InvalidOperationException(
                     $"The required setting '{AudienceEnvironmentVariableName}' ('{AudienceSettingName}') is missing or empty. Set it to the FHIR API's client ID at the OpenID Connect issuer named by '{AuthorityEnvironmentVariableName}'.");
+            }
+
+            string? metadataAddress = securityConfiguration.Authentication?.MetadataAddress;
+            if (!string.IsNullOrWhiteSpace(metadataAddress)
+                && (!Uri.TryCreate(metadataAddress.Trim(), UriKind.Absolute, out Uri? metadataUri)
+                    || metadataUri.Scheme != Uri.UriSchemeHttps
+                    || string.IsNullOrEmpty(metadataUri.Host)))
+            {
+                throw new InvalidOperationException(
+                    $"The setting '{MetadataAddressEnvironmentVariableName}' ('{MetadataAddressSettingName}') must be an absolute https URI of the issuer's OpenID Connect discovery document, for example the in-cluster Keycloak realm URL followed by /.well-known/openid-configuration.");
             }
         }
     }

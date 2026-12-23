@@ -13,6 +13,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using EnsureThat;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Microsoft.Health.Fhir.Core.Configs;
 using Microsoft.Health.Fhir.Core.Exceptions;
 using Polly;
 using Polly.Retry;
@@ -39,6 +41,8 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<OidcDiscoveryService> _logger;
         private readonly TimeSpan _cacheDuration;
+        private readonly string _configuredAuthority;
+        private readonly string _metadataAddress;
         private readonly ConcurrentDictionary<string, (Uri AuthorizationEndpoint, Uri TokenEndpoint, string Issuer, string JwksUri, DateTimeOffset Timestamp)> _cache = new(StringComparer.Ordinal);
 
         private readonly AsyncRetryPolicy<HttpResponseMessage> _retryPolicy;
@@ -48,7 +52,16 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
         {
         }
 
-        internal OidcDiscoveryService(IHttpClientFactory httpClientFactory, ILogger<OidcDiscoveryService> logger, TimeSpan cacheDuration)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OidcDiscoveryService"/> class that reads the discovery document of the
+        /// configured authority from <see cref="AuthenticationConfiguration.MetadataAddress"/> when that is set.
+        /// </summary>
+        public OidcDiscoveryService(IHttpClientFactory httpClientFactory, ILogger<OidcDiscoveryService> logger, IOptions<SecurityConfiguration> securityConfiguration)
+            : this(httpClientFactory, logger, DefaultCacheDuration, securityConfiguration?.Value?.Authentication)
+        {
+        }
+
+        internal OidcDiscoveryService(IHttpClientFactory httpClientFactory, ILogger<OidcDiscoveryService> logger, TimeSpan cacheDuration, AuthenticationConfiguration authentication = null)
         {
             EnsureArg.IsNotNull(httpClientFactory, nameof(httpClientFactory));
             EnsureArg.IsNotNull(logger, nameof(logger));
@@ -56,6 +69,11 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
             _httpClientFactory = httpClientFactory;
             _logger = logger;
             _cacheDuration = cacheDuration;
+            if (!string.IsNullOrWhiteSpace(authentication?.Authority) && !string.IsNullOrWhiteSpace(authentication.MetadataAddress))
+            {
+                _configuredAuthority = authentication.Authority.Trim().TrimEnd('/');
+                _metadataAddress = authentication.MetadataAddress.Trim();
+            }
 
             // Retry on network failures (HttpRequestException), timeouts (TaskCanceledException),
             // and transient HTTP status codes (429 Too Many Requests, 5xx server errors).
@@ -121,7 +139,10 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
 
             try
             {
-                string openIdConfigUrl = authority + "/.well-known/openid-configuration";
+                // The configured authority may have its discovery document at a different address (MetadataAddress), for
+                // example Keycloak's in-cluster address while users and tokens use its public address.
+                bool useMetadataAddress = _metadataAddress != null && string.Equals(authority, _configuredAuthority, StringComparison.OrdinalIgnoreCase);
+                string openIdConfigUrl = useMetadataAddress ? _metadataAddress : authority + "/.well-known/openid-configuration";
 
                 using HttpClient httpClient = _httpClientFactory.CreateClient();
                 using HttpResponseMessage response = await _retryPolicy.ExecuteAsync(
@@ -140,6 +161,16 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
 
                 if (!string.IsNullOrEmpty(authEndpoint) && !string.IsNullOrEmpty(tokenEndpoint))
                 {
+                    if (useMetadataAddress)
+                    {
+                        // Clients use the public authority: endpoints the issuer reports at its internal address
+                        // (for example Keycloak back-channel URLs) are advertised under the authority instead. Token
+                        // validation reads the signing keys itself, from the metadata address (JwtBearer).
+                        authEndpoint = ToAuthorityAddress(authEndpoint, openIdConfigUrl, authority);
+                        tokenEndpoint = ToAuthorityAddress(tokenEndpoint, openIdConfigUrl, authority);
+                        jwksUri = string.IsNullOrEmpty(jwksUri) ? jwksUri : ToAuthorityAddress(jwksUri, openIdConfigUrl, authority);
+                    }
+
                     return (new Uri(authEndpoint), new Uri(tokenEndpoint), issuer, jwksUri);
                 }
 
@@ -187,5 +218,17 @@ namespace Microsoft.Health.Fhir.Core.Features.Security
 
         private static bool IsTransientStatusCode(HttpStatusCode code) =>
             code == HttpStatusCode.TooManyRequests || (int)code >= 500;
+
+        private static string ToAuthorityAddress(string endpoint, string metadataAddress, string authority)
+        {
+            const string WellKnownSuffix = "/.well-known/openid-configuration";
+            string metadataBase = metadataAddress.EndsWith(WellKnownSuffix, StringComparison.OrdinalIgnoreCase)
+                ? metadataAddress.Substring(0, metadataAddress.Length - WellKnownSuffix.Length)
+                : metadataAddress;
+
+            return endpoint.StartsWith(metadataBase + "/", StringComparison.OrdinalIgnoreCase)
+                ? string.Concat(authority, endpoint.AsSpan(metadataBase.Length))
+                : endpoint;
+        }
     }
 }

@@ -30,6 +30,7 @@ Directory. Only settings change; set them as environment variables and leave the
 |---|---|
 |`FhirServer__Security__Authentication__Authority`|The realm URL, `https://<keycloak>/realms/<realm>`.|
 |`FhirServer__Security__Authentication__Audience`|The FHIR API's client ID in the realm.|
+|`FhirServer__Security__Authentication__MetadataAddress`|Optional. Where the server reads the realm's discovery document and signing keys when that differs from where users reach Keycloak, for example `https://keycloak.<namespace>.svc.cluster.local:8443/realms/<realm>/.well-known/openid-configuration` while users sign in at Keycloak's public address. The authority stays the public address: tokens must name it as their issuer, and the capability statement and `/.well-known/smart-configuration` advertise endpoints under it. Must be an absolute `https` URI.|
 |`FhirServer__Security__EnableAadSmartOnFhirProxy`|`false`. The AAD SMART on FHIR proxy works with Microsoft Entra ID only.|
 |`SSL_CERT_FILE`|The site CA bundle (set by the Azure Local Recipe Pack), so Keycloak's certificate is trusted. Certificate validation stays on.|
 

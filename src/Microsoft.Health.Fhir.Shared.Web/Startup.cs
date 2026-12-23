@@ -379,6 +379,13 @@ namespace Microsoft.Health.Fhir.Web
             {
                 options.Authority = securityConfiguration.Authentication.Authority;
                 options.Audience = securityConfiguration.Authentication.Audience;
+                if (!string.IsNullOrWhiteSpace(securityConfiguration.Authentication.MetadataAddress))
+                {
+                    // Discovery document and signing keys from a different (for example in-cluster) address; the token issuer
+                    // is still the one the discovery document names.
+                    options.MetadataAddress = securityConfiguration.Authentication.MetadataAddress.Trim();
+                }
+
                 options.TokenValidationParameters.RoleClaimType = securityConfiguration.Authorization.RolesClaim;
                 options.MapInboundClaims = false;
                 options.RequireHttpsMetadata = true;
