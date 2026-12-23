@@ -20,6 +20,70 @@ The current authentication settings exposed in configuration are the following:
 |Authentication:Audience|Identifies the recipient that the token is intended for. In this context it should be set to something representing the FHIR API itself.|
 |Authentication:Authority|The issuer of the jwt token.|
 
+## Keycloak with Active Directory (Azure Local)
+
+On Azure Local the server signs users in through the site's Keycloak, which reads users and groups from Active
+Directory. Only settings change; set them as environment variables and leave the committed `appsettings.json`
+(the Azure defaults) unchanged:
+
+|Environment variable|Value on Azure Local|
+|---|---|
+|`FhirServer__Security__Authentication__Authority`|The realm URL, `https://<keycloak>/realms/<realm>`.|
+|`FhirServer__Security__Authentication__Audience`|The FHIR API's client ID in the realm.|
+|`FhirServer__Security__EnableAadSmartOnFhirProxy`|`false`. The AAD SMART on FHIR proxy works with Microsoft Entra ID only.|
+|`SSL_CERT_FILE`|The site CA bundle (set by the Azure Local Recipe Pack), so Keycloak's certificate is trusted. Certificate validation stays on.|
+
+Authentication and authorization stay enabled, and tokens are validated as for Entra ID: signature from the realm's
+discovery document and JWKS, issuer, audience and lifetime. When security is enabled and the authority isn't a
+Microsoft Entra ID authority, the server fails at startup if the authority isn't an absolute `https` URI or the audience
+is missing; the message names the setting, not its value. If the realm's discovery document can't be read, the server
+doesn't fall back to Entra ID URLs: `/.well-known/smart-configuration` answers `503` and the capability statement lists
+the OAuth service without endpoint URIs.
+
+The platform team sets up the realm; the server doesn't create it:
+
+- A client for the FHIR API (its client ID is the audience), public clients with the standard flow and PKCE (`S256`)
+  for SMART apps, and the client credentials grant for service clients.
+- Protocol mappers that put the same claims in the access token as Entra ID does: `aud` (the API's client ID),
+  `roles` (realm roles named as in `roles.json`), `oid` (a stable user ID), `scope` (SMART scopes as client scopes) and
+  `fhirUser`; optionally `patient` for patient launch context. Keycloak doesn't issue `tid`; the server doesn't read it.
+- Active Directory groups (LDAP user federation) granted the realm roles.
+
+## Service credentials on Azure Local
+
+On Azure the server calls other services with its managed identity (`ManagedIdentityCredential`, and
+`DefaultAzureCredential` as the injected `TokenCredential`). Managed identities need the link to Azure, so on Azure Local
+each call uses what the called service accepts:
+
+|Called service|Azure|Azure Local|
+|---|---|---|
+|The application's own services (through `IAccessTokenProvider` and the injected `TokenCredential`)|Managed identity|Keycloak service-account token, selected by the three variables below|
+|Export, import and anonymization storage|Managed identity (`StorageAccountUri`)|S3 access keys from a Kubernetes Secret (object storage port)|
+|SQL Server|`Authentication=ActiveDirectoryMSI`|SQL login from a Kubernetes Secret (SQL port)|
+|Secrets (Key Vault)|Managed identity|Kubernetes Secrets as environment variables; `KeyVault__Endpoint` unset|
+|Cosmos DB, Azure Container Registry, Azure OpenAI|Managed identity|Turned off (`DataStore=SqlServer`, `FhirServer__Operations__ConvertData__Enabled=false`, `FhirServer__CoreFeatures__VectorSearch__Enabled=false`)|
+
+The Azure Local Recipe Pack sets these variables on every container:
+
+|Environment variable|Value on Azure Local|
+|---|---|
+|`IDENTITY_TOKEN_FILE`|The projected Kubernetes service-account token, sent as the client assertion. It's read again for every token request, so rotation needs no restart.|
+|`IDENTITY_CLIENT_ID`|The Keycloak client the server signs in as.|
+|`IDENTITY_TOKEN_ENDPOINT`|The realm's token endpoint, `https://<keycloak>/realms/<realm>/protocol/openid-connect/token`.|
+
+When all three are set, the server requests tokens with the client credentials grant and the service-account token as a
+signed JWT client assertion, and no managed-identity or default Azure credential stays registered. A requested resource
+`<uri>/.default` is sent as the scope `<uri>`. When only some are set, the server fails at startup naming each missing
+variable; the token endpoint must be an absolute `https` URI. When none is set, the Azure credentials are unchanged.
+Failures are reported to the caller; the server doesn't fall back to another credential, and it never logs tokens, the
+assertion, the client ID or the endpoint. Storage and SQL never receive this token.
+
+The platform team sets up, in the realm: a confidential client (`IDENTITY_CLIENT_ID`) with a service account and
+"Signed JWT" client authentication that trusts the cluster's service-account token issuer; the client roles the called
+services check; and, for each called service, a client scope named by its resource URI with an audience mapper. On Azure
+Local today none of the server's token consumers is turned on (ACR, Cosmos DB and Azure OpenAI are off), so no client
+scope is needed yet.
+
 ## SMART patient context
 
 [Patient-level SMART scopes](https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html#patient-specific-scopes)

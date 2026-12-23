@@ -12,6 +12,7 @@ using Microsoft.Health.Fhir.Core.Features.Definition;
 using Microsoft.Health.Fhir.Core.Features.Search;
 using Microsoft.Health.Fhir.Core.Features.Search.Expressions;
 using Microsoft.Health.Fhir.Core.Models;
+using Microsoft.Health.Fhir.Core.UnitTests.Features.Search.SemanticSearch;
 using Microsoft.Health.Fhir.Tests.Common;
 using Microsoft.Health.Fhir.ValueSets;
 using Microsoft.Health.Test.Utilities;
@@ -22,6 +23,7 @@ namespace Microsoft.Health.Fhir.Core.UnitTests.Features.Search.Expressions
 {
     [Trait(Traits.OwningTeam, OwningTeam.Fhir)]
     [Trait(Traits.Category, Categories.Search)]
+    [Collection(nameof(ModelInfoProviderSerialCollection))]
     public class SmartCompartmentSearchRewriterTests
     {
         private readonly ISearchParameterDefinitionManager _searchParameterDefinitionManager = Substitute.For<ISearchParameterDefinitionManager>();
@@ -35,6 +37,7 @@ namespace Microsoft.Health.Fhir.Core.UnitTests.Features.Search.Expressions
             // CompartmentSearchExpression validates the compartment type against the process-wide
             // ModelInfoProvider. Set it explicitly so these tests do not depend on some other test
             // in the assembly having already initialized it with a compatible provider.
+            // The nonparallel collection keeps other test constructors from replacing it mid-test.
             ModelInfoProvider.SetProvider(MockModelInfoProviderBuilder.Create(FhirSpecification.R4).Build());
 
             _resourceTypeParam = new SearchParameterInfo(SearchParameterNames.ResourceType, SearchParameterNames.ResourceType, ValueSets.SearchParamType.Token, new Uri("http://hl7.org/fhir/SearchParameter/Resource-type"));

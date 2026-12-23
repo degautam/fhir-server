@@ -9,6 +9,10 @@
     <Import_RootNamespace>Microsoft.Health.Fhir.Shared.Client</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- GHSA-jhxf-6qff-p2jg: pin the transitive Microsoft.Health.Client dependency. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)FhirBundleOptions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)FhirBundleProcessingLogic.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)FhirClient.cs" />
