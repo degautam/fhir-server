@@ -70,7 +70,8 @@ namespace Microsoft.Health.Fhir.Api.Controllers
             IOptions<OperationsConfiguration> operationsConfig,
             IOptions<FeatureConfiguration> features,
             IOptions<IntegrationDataStoreConfiguration> integrationDataStoreConfiguration,
-            ILogger<ImportController> logger)
+            ILogger<ImportController> logger,
+            IIntegrationDataStoreEndpoint integrationDataStoreEndpoint = null)
         {
             EnsureArg.IsNotNull(fhirRequestContextAccessor, nameof(fhirRequestContextAccessor));
             EnsureArg.IsNotNull(operationsConfig?.Value?.Import, nameof(operationsConfig));
@@ -85,7 +86,10 @@ namespace Microsoft.Health.Fhir.Api.Controllers
             _importConfig = operationsConfig.Value.Import;
             _urlResolver = urlResolver;
             _features = features.Value;
-            _configuredStorageAccountUri = GetConfiguredStorageAccountUri(integrationDataStoreConfiguration.Value);
+
+            // An integration data store registered with its own endpoint (the S3 object store on Azure Local) is the only
+            // accepted import host; otherwise the Azure storage account settings decide, as before.
+            _configuredStorageAccountUri = integrationDataStoreEndpoint?.Endpoint ?? GetConfiguredStorageAccountUri(integrationDataStoreConfiguration.Value);
             _mediator = mediator;
             _logger = logger;
         }

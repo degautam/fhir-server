@@ -1,0 +1,142 @@
+[
+  {
+    "path": "infra-decision-table.md",
+    "sha256": "5E8E23BFABAF59047A4FEAC2174853A6E655B3BC2E88BAD346A8997F1E808325"
+  },
+  {
+    "path": "test-cases.md",
+    "sha256": "E03FB27F109C56A0DCA2AAEC28A6C15FACB73E56198D6997BE14EA12BC28B8BF"
+  },
+  {
+    "path": "testdata/configuration/azlocal.base.env.json",
+    "sha256": "044CBDD20006DE739E16CEBD09DFB55845B8C75B0CB5F9EEF970E07093A4C6BE"
+  },
+  {
+    "path": "testdata/configuration/azure.base.env.json",
+    "sha256": "F7DB92BD66971B53D34EA369C00C3843884C5ABAD2F55B0CB86214416C6879B4"
+  },
+  {
+    "path": "testdata/configuration/host.overlays.json",
+    "sha256": "C46DAC81B8A16A41FE1BCA6ABC5E68BF53BD75D2E049B5E4F3B4FE38018EF1B5"
+  },
+  {
+    "path": "testdata/configuration/mi.overlays.json",
+    "sha256": "AE9B6F0E2EC2FC104D7B752DF73B505987AE190116F159D0A01897DC621DC1AD"
+  },
+  {
+    "path": "testdata/configuration/otel.overlays.json",
+    "sha256": "1426D175325A5B96015FDAA8FD71F2AC10794A7B32092DDEE64192FD60672D63"
+  },
+  {
+    "path": "testdata/configuration/s3.overlays.json",
+    "sha256": "F4084EAE6A236780E3168B6A54AC1A8B5CA835F1B8124B9ACFE8D334D1D5A3C3"
+  },
+  {
+    "path": "testdata/configuration/sql.overlays.json",
+    "sha256": "87A8C7E8BDB8431F8D523F30A80DAB7B6213F6F504029A10348443B0C360D87A"
+  },
+  {
+    "path": "testdata/expectations/host/hosting.expected.json",
+    "sha256": "7A34EC9C6C5816ED8FFEA0EAD0A00AA81B1052EE9D0E0670D39EA5E9AE3C2306"
+  },
+  {
+    "path": "testdata/expectations/host/outbound-tripwire.hosts.json",
+    "sha256": "5B84BDBF8C7689D3A71CFBB9B3DFDB27C4DBE18142AD2F3A1E74A43015F2B3B5"
+  },
+  {
+    "path": "testdata/expectations/http/operationoutcome.forbidden.json",
+    "sha256": "BBA4BB272ADB4B65AC947B23088EB74181E9016F2C403A5EFC89402EB9AA820C"
+  },
+  {
+    "path": "testdata/expectations/http/operationoutcome.unauthorized.json",
+    "sha256": "04EE0924EA912F1D6C6B0BD74232839DE5594BF6B105E189A9CD893ED00611D2"
+  },
+  {
+    "path": "testdata/expectations/kc/http-responses.expected.json",
+    "sha256": "08A241FBE7435995D85400205D7BBAD78E2968E3211FE1AFCC5BCA8F15DA838D"
+  },
+  {
+    "path": "testdata/expectations/kc/smart-configuration.expected.json",
+    "sha256": "02477B973DD5918E21E987EFB1A944B78E241ABF3AF162F9593564FE32F15D1E"
+  },
+  {
+    "path": "testdata/expectations/mi/credential-inventory.json",
+    "sha256": "949838021FA7D888963CE18E3A6769A1A06DBF14A0148A2706922A4EFD076A7F"
+  },
+  {
+    "path": "testdata/expectations/mi/failures.expected.json",
+    "sha256": "9C818A9FF015CDB1693352F2FFBA21445AD220C46FDECE88AF9E044E77918C99"
+  },
+  {
+    "path": "testdata/expectations/mi/token-request.expected.json",
+    "sha256": "CC214EC53B55A6A66325831D6F6E4E37E60A60E11E69441F42D0C74FF25D5CB1"
+  },
+  {
+    "path": "testdata/expectations/otel/telemetry-selection.expected.json",
+    "sha256": "A9479D6A0D9E53F209CEBB2C502B047F1412699FB579DE1F4BB856913142D98A"
+  },
+  {
+    "path": "testdata/expectations/s3/storage-contract.expected.json",
+    "sha256": "FDF014014BD2647CB62F2FE8F4D728C892E5818BE3C28726F33E7A1C993FECB7"
+  },
+  {
+    "path": "testdata/expectations/sql/connection.expected.json",
+    "sha256": "0BA7C7D222913B6B17EA7F7C7831E079DF7D6B6E357C140AC64C2D7A3CCEA7E9"
+  },
+  {
+    "path": "testdata/inputs/credentials/mounted-files.json",
+    "sha256": "49D3BA3DEEBBC7DEADFFB9F86079B82929F7947740BB9CA2D6131C9139F1DE94"
+  },
+  {
+    "path": "testdata/inputs/credentials/token-endpoint.responses.json",
+    "sha256": "CCBB192F6EA813156DD9F20CC7012B7A03C1FE2F82BBF6FB80D153EDFFC285EB"
+  },
+  {
+    "path": "testdata/inputs/http/otlp-collector.responses.json",
+    "sha256": "4B27D39D1DF9036558EA35DC6449F0AEC64FDF0C1BC5389CDDFE11B8E84EE87D"
+  },
+  {
+    "path": "testdata/inputs/http/requests.json",
+    "sha256": "0DC25AA12D493874CAE91C7845C1421B3BC46858AAEF995FF108D433C936C6CB"
+  },
+  {
+    "path": "testdata/inputs/identity/discovery-behaviors.json",
+    "sha256": "7D3B59F652906786D9D5D1C7EA77C4F174B282C2CFE6A52D71ED7938CEEFC873"
+  },
+  {
+    "path": "testdata/inputs/identity/openid-configuration.entra.json",
+    "sha256": "C36425A7B5380C1D4EA99F26D3D6D907B94586F2F06ADDEDEC60369C13D7B173"
+  },
+  {
+    "path": "testdata/inputs/identity/openid-configuration.keycloak.json",
+    "sha256": "937BE9CDFB7D41016D167AFE6B26B09401155F3588B44DA043898C4D9C0678E6"
+  },
+  {
+    "path": "testdata/inputs/storage/anonymization-config.json",
+    "sha256": "DC192535C11F875D386DD6E5EB9116DBB4DA55F9BC72D304BF660CEE82042C84"
+  },
+  {
+    "path": "testdata/inputs/storage/export-lines.json",
+    "sha256": "A0FEDBD9ED1864A0910762FA4A5ADF915588A673C7566BF43D4B7AB926313739"
+  },
+  {
+    "path": "testdata/inputs/storage/s3-store.seed.json",
+    "sha256": "CAA709099607A56ACEF64395575CD1322542AFB8E7EE95400C5ECCF27C26921A"
+  },
+  {
+    "path": "testdata/inputs/tokens/tokens.claims.json",
+    "sha256": "10B3DD04C279DA005605D14071BBB2E58396A281AC9650DE790F460F20B31A7F"
+  },
+  {
+    "path": "testdata/seed-data/import/patients.ndjson",
+    "sha256": "83C9DC8B43E0C17E8EF65E94C556B2DE0DDDA11B9CBC560385FDFF05CB38DD6D"
+  },
+  {
+    "path": "testdata/seed-data/patient-azlocal-001.json",
+    "sha256": "9F434E5621F3D0A6E6DE2BB23266DC8B778AB33950C59E6281D3590D5A0E99E7"
+  },
+  {
+    "path": "testdata/seed-data/patient-azlocal-002.json",
+    "sha256": "0D4F09B0528835F0DB8CE0871A6A686E91E256114E00F34FED7761FB4EBE5FD4"
+  }
+]

@@ -47,6 +47,31 @@ namespace Microsoft.Health.Fhir.Core.UnitTests.Features.Operations.BulkUpdate
         }
 
         [Theory]
+        [InlineData(DateTimeKind.Utc)]
+        [InlineData(DateTimeKind.Unspecified)]
+        public async Task GivenUtcQueueTimestamp_WhenCreatingParallelRanges_ThenBoundsAreUtc(DateTimeKind kind)
+        {
+            // Arrange
+            var createDate = new DateTime(2026, 12, 11, 6, 0, 0, kind);
+            var definition = new BulkUpdateDefinition(JobType.BulkUpdateOrchestrator, "Patient", null, "test", "test", "test", null, isParallel: true);
+            var jobInfo = new JobInfo
+            {
+                GroupId = 1,
+                Definition = JsonConvert.SerializeObject(definition),
+                CreateDate = createDate,
+            };
+            _searchService.GetSurrogateIdRanges(Arg.Any<string>(), Arg.Any<long>(), Arg.Any<long>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromResult<IReadOnlyList<(long, long, int)>>(Array.Empty<(long, long, int)>()));
+            var expectedEndId = (new DateTime(2026, 12, 11, 6, 0, 0, DateTimeKind.Utc).Ticks << 3) - 1;
+
+            // Act
+            await _orchestratorJob.ExecuteAsync(jobInfo, CancellationToken.None);
+
+            // Assert
+            await _searchService.Received(1).GetSurrogateIdRanges("Patient", 0, expectedEndId, Arg.Any<int>(), Arg.Any<int>(), true, Arg.Any<CancellationToken>());
+        }
+
+        [Theory]
         [MemberData(nameof(JobFailureTestData.OrchestratorFailureCases), MemberType = typeof(JobFailureTestData))]
         public async Task GivenOrchestrationFailure_WhenExecuted_ThenClassificationIsPreserved(string scenario, bool expectedCustomerCaused, string stage)
         {

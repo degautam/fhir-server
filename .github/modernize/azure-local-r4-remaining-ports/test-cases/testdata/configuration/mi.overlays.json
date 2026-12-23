@@ -1,0 +1,49 @@
+{
+  "description": "Service-credential overlays (TC-MI). Apply 'baseFile' first, then the overlay. '{{TEMP_FILE:sa-token}}' is replaced at runtime by the path of a temporary file that the test creates with the content '{{RANDOM:SA_TOKEN}}' (a synthetic stand-in for the projected Kubernetes service account token). The test deletes the file afterwards. The Keycloak token endpoint is mocked.",
+  "overlays": {
+    "local-identity": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "IDENTITY_TOKEN_FILE": "{{TEMP_FILE:sa-token}}",
+          "IDENTITY_CLIENT_ID": "fhir-server-workload",
+          "IDENTITY_TOKEN_ENDPOINT": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token"
+        }
+      }
+    },
+    "local-identity-missing-endpoint": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "IDENTITY_TOKEN_ENDPOINT" ],
+        "set": { "IDENTITY_TOKEN_FILE": "{{TEMP_FILE:sa-token}}", "IDENTITY_CLIENT_ID": "fhir-server-workload" }
+      }
+    },
+    "local-identity-missing-client-id": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "IDENTITY_CLIENT_ID" ],
+        "set": { "IDENTITY_TOKEN_FILE": "{{TEMP_FILE:sa-token}}", "IDENTITY_TOKEN_ENDPOINT": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token" }
+      }
+    },
+    "local-identity-token-file-absent": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "IDENTITY_TOKEN_FILE": "{{TEMP_PATH_NOT_CREATED:sa-token-missing}}",
+          "IDENTITY_CLIENT_ID": "fhir-server-workload",
+          "IDENTITY_TOKEN_ENDPOINT": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token"
+        }
+      }
+    },
+    "local-no-identity": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": { "unset": [ "IDENTITY_TOKEN_FILE", "IDENTITY_CLIENT_ID", "IDENTITY_TOKEN_ENDPOINT" ], "set": {} }
+    },
+    "azure-default": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": { "unset": [], "set": {} }
+    }
+  }
+}

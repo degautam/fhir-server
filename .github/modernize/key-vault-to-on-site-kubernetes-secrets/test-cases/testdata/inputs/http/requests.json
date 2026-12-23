@@ -1,0 +1,53 @@
+{
+  "description": "HTTP requests for the in-process R4 host cases. '<reader-jwt>' and similar placeholders are tokens minted at runtime from inputs/tokens/*.claims.json. Base address: https://localhost/ (in-process test server).",
+  "requests": {
+    "metadata": {
+      "testCases": ["TC-R4WEB-026"],
+      "method": "GET",
+      "path": "/metadata",
+      "headers": { "Accept": "application/fhir+json" }
+    },
+    "metadata-token-in-query": {
+      "testCases": ["TC-R4WEB-027"],
+      "method": "GET",
+      "path": "/metadata?access_token=<reader-jwt>",
+      "headers": { "Accept": "application/fhir+json" }
+    },
+    "patient-001-no-token": {
+      "testCases": ["TC-R4WEB-028", "TC-R4WEB-033"],
+      "method": "GET",
+      "path": "/Patient/baseline-patient-001",
+      "headers": { "Accept": "application/fhir+json" }
+    },
+    "patient-001-wrong-audience": {
+      "testCases": ["TC-R4WEB-029"],
+      "method": "GET",
+      "path": "/Patient/baseline-patient-001",
+      "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <wrong-audience-jwt>" }
+    },
+    "patient-001-expired": {
+      "testCases": ["TC-R4WEB-030"],
+      "method": "GET",
+      "path": "/Patient/baseline-patient-001",
+      "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <expired-jwt>" }
+    },
+    "patient-001-no-roles": {
+      "testCases": ["TC-R4WEB-031"],
+      "method": "GET",
+      "path": "/Patient/baseline-patient-001",
+      "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <no-roles-jwt>" }
+    },
+    "patient-001-reader": {
+      "testCases": ["TC-R4WEB-032"],
+      "method": "GET",
+      "path": "/Patient/baseline-patient-001",
+      "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <reader-jwt>" }
+    },
+    "patient-002-reader": {
+      "testCases": ["TC-R4WEB-033"],
+      "method": "GET",
+      "path": "/Patient/baseline-patient-002",
+      "headers": { "Accept": "application/fhir+json", "Authorization": "Bearer <reader-jwt>" }
+    }
+  }
+}

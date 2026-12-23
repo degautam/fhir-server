@@ -1,0 +1,107 @@
+{
+  "description": "Telemetry overlays (TC-OTEL). Apply 'baseFile' first, then the overlay's 'unset' and 'set' lists, in that order. Hosts are synthetic (*.baseline.test). The OTLP collector and the Application Insights / Azure Monitor ingestion endpoints are mocked; nothing is delivered to a real service.",
+  "overlays": {
+    "azure-appinsights": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": {
+        "unset": [ "Telemetry__Exporter", "OTEL_EXPORTER_OTLP_ENDPOINT" ],
+        "set": {
+          "Telemetry__Provider": "ApplicationInsights",
+          "Telemetry__ConnectionString": "InstrumentationKey=00000000-0000-0000-0000-00000000d001;IngestionEndpoint=https://ingest.baseline.test/"
+        }
+      }
+    },
+    "azure-monitor-otel": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": {
+        "unset": [ "Telemetry__Exporter", "OTEL_EXPORTER_OTLP_ENDPOINT" ],
+        "set": {
+          "Telemetry__Provider": "OpenTelemetry",
+          "Telemetry__ConnectionString": "InstrumentationKey=00000000-0000-0000-0000-00000000d002;IngestionEndpoint=https://ingest.baseline.test/"
+        }
+      }
+    },
+    "azure-committed-defaults": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": {
+        "unset": [ "Telemetry__Exporter", "OTEL_EXPORTER_OTLP_ENDPOINT", "Telemetry__Provider", "Telemetry__ConnectionString", "Telemetry__InstrumentationKey" ],
+        "set": {}
+      }
+    },
+    "local-otlp": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "Telemetry__Exporter": "Otlp",
+          "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel-collector.baseline.test:4318"
+        }
+      }
+    },
+    "local-otlp-lowercase": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "Telemetry__Exporter": "otlp",
+          "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel-collector.baseline.test:4318"
+        }
+      }
+    },
+    "local-otlp-missing-endpoint": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "OTEL_EXPORTER_OTLP_ENDPOINT" ],
+        "set": { "Telemetry__Exporter": "Otlp" }
+      }
+    },
+    "local-otlp-blank-endpoint": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": { "Telemetry__Exporter": "Otlp", "OTEL_EXPORTER_OTLP_ENDPOINT": "   " }
+      }
+    },
+    "local-none": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "OTEL_EXPORTER_OTLP_ENDPOINT" ],
+        "set": { "Telemetry__Exporter": "None" }
+      }
+    },
+    "invalid-exporter": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": { "Telemetry__Exporter": "BASELINE-SENTINEL-EXPORTER-zipkin", "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel-collector.baseline.test:4318" }
+      }
+    },
+    "local-otlp-with-azure-settings": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "Telemetry__Exporter": "Otlp",
+          "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel-collector.baseline.test:4318",
+          "Telemetry__Provider": "OpenTelemetry",
+          "Telemetry__ConnectionString": "InstrumentationKey=00000000-0000-0000-0000-00000000d003;IngestionEndpoint=https://ingest.baseline.test/",
+          "APPLICATIONINSIGHTS_CONNECTION_STRING": "InstrumentationKey=00000000-0000-0000-0000-00000000d003;IngestionEndpoint=https://ingest.baseline.test/"
+        }
+      }
+    },
+    "local-otlp-prometheus": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "Telemetry__Exporter": "Otlp",
+          "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel-collector.baseline.test:4318",
+          "PrometheusMetrics__enabled": "true",
+          "PrometheusMetrics__port": "0",
+          "PrometheusMetrics__path": "/metrics",
+          "PrometheusMetrics__systemMetrics": "false"
+        }
+      }
+    }
+  }
+}

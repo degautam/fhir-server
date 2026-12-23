@@ -1,0 +1,66 @@
+{
+  "description": "Expected effective SQL connection settings (TC-SQL). 'effective' is read by parsing, with Microsoft.Data.SqlClient.SqlConnectionStringBuilder, the ConnectionString of the SqlConnection that the production ISqlConnectionBuilder (Microsoft.Health.SqlServer.DefaultSqlConnectionBuilder, resolved from the composed R4 host) returns from GetSqlConnection(); the connection is never opened. Property names are SqlConnectionStringBuilder properties. 'Authentication' compares SqlAuthenticationMethod enum values (ActiveDirectoryMSI and ActiveDirectoryManagedIdentity are the same value). 'Encrypt: Mandatory' means SqlConnectionEncryptOption.Mandatory (its string form is 'True'). Verified for azure-msi and local-connection-string-sql-login by an offline probe against Microsoft.Health.SqlServer 13.0.5 / Microsoft.Data.SqlClient 7.1.2 (001-setupBaseline/baseline-summary.md, probe P-SQL).",
+  "azure-msi": {
+    "baselineStatus": "existing-behavior",
+    "effective": {
+      "DataSource": "tcp:sql-baseline.database.windows.net,1433",
+      "InitialCatalog": "fhir",
+      "Authentication": "ActiveDirectoryManagedIdentity",
+      "UserID": "00000000-0000-0000-0000-00000000c001",
+      "Encrypt": "Mandatory",
+      "TrustServerCertificate": false,
+      "Password": ""
+    },
+    "options": { "SqlServerDataStoreConfiguration.AuthenticationType": "ConnectionString" },
+    "note": "Probe P-SQL observed Authentication=ActiveDirectoryMSI (same enum value as ActiveDirectoryManagedIdentity), Encrypt=True (Mandatory), TrustServerCertificate=False, Password empty, SqlConnection.AccessToken null, connection state Closed. SqlServerAuthenticationType values are ManagedIdentity and ConnectionString (both obsolete); the default is ConnectionString."
+  },
+  "local-connection-string-sql-login": {
+    "baselineStatus": "existing-behavior",
+    "effective": {
+      "DataSource": "tcp:mssql.baseline.test,1433",
+      "InitialCatalog": "fhir_azlocal",
+      "Authentication": "NotSpecified",
+      "UserID": "fhirapp",
+      "Password": "<value of {{RANDOM:SQL_PASSWORD}}>",
+      "Encrypt": "Mandatory",
+      "TrustServerCertificate": false
+    }
+  },
+  "local-parts": {
+    "baselineStatus": "new-contract",
+    "baselineObserved": "CONNECTION_SQL_* and SQL_* are ignored; with SqlServer__ConnectionString unset, Startup fails with InvalidOperationException naming 'SqlServer:ConnectionString' (Key Vault port behavior).",
+    "effective": {
+      "DataSource": "tcp:mssql.baseline.test,1433",
+      "InitialCatalog": "fhir_azlocal",
+      "Authentication": "NotSpecified",
+      "UserID": "fhirapp",
+      "Password": "<value of {{RANDOM:SQL_PASSWORD}}>",
+      "Encrypt": "Mandatory",
+      "TrustServerCertificate": false,
+      "IntegratedSecurity": false
+    },
+    "mustNotBeSet": [ "AccessToken on any SqlConnection the builder returns", "Authentication other than NotSpecified/SqlPassword" ],
+    "options": { "SqlServerDataStoreConfiguration.Initialize": true, "SqlServerDataStoreConfiguration.AllowDatabaseCreation": true, "SqlServerDataStoreConfiguration.SchemaOptions.AutomaticUpdatesEnabled": true },
+    "notes": [ "CONNECTION_SQL_USERNAME ('sa', the administrator from the Recipe) is not used as the application login; SQL_USERNAME is." ]
+  },
+  "local-parts-special-password": {
+    "baselineStatus": "new-contract",
+    "effective": {
+      "DataSource": "tcp:mssql.baseline.test,1433",
+      "InitialCatalog": "fhir_azlocal",
+      "Authentication": "NotSpecified",
+      "UserID": "fhirapp",
+      "Password": "<exact SQL_PASSWORD value, including the trailing space>",
+      "Encrypt": "Mandatory",
+      "TrustServerCertificate": false
+    }
+  },
+  "startupFailures": {
+    "local-parts-missing-password": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "SQL_PASSWORD" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "mssql.baseline.test", "fhirapp" ] },
+    "local-parts-missing-database": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "CONNECTION_SQL_DATABASE" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "mssql.baseline.test" ] },
+    "local-parts-tls-optional": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "CONNECTION_SQL_TLS" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "mssql.baseline.test" ] },
+    "local-parts-bad-port": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "CONNECTION_SQL_PORT" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "14x3" ] },
+    "local-parts-with-connection-string": { "exceptionType": "System.InvalidOperationException", "messageMustContainAll": [ "CONNECTION_SQL_HOST" ], "messageMustContainAnyOf": [ "SqlServer:ConnectionString", "SqlServer__ConnectionString" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "mssql.baseline.test" ] },
+    "azlocal-missing-everything": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "SqlServer:ConnectionString" ], "baselineStatus": "existing-behavior (StartupRequiredSecretSettingsTests)" }
+  }
+}

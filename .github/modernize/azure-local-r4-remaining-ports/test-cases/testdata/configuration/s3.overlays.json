@@ -1,0 +1,72 @@
+{
+  "description": "Object-storage overlays (TC-S3). Apply 'baseFile' first, then the overlay. Azure Local selection is the presence of the Radius connection values for the connection named 'storage' (config-contract.md: CONNECTION_<NAME>_<PROPERTY>; azure-blob-storage-to-seaweedfs-s3 skill). The access key id and secret come from a Kubernetes Secret through containerEnvFromSecrets; here they are runtime placeholders. The S3 endpoint is mocked.",
+  "overlays": {
+    "local-s3": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "FhirServer__Operations__Export__Enabled": "true",
+          "FhirServer__Operations__Import__Enabled": "true",
+          "CONNECTION_STORAGE_ENDPOINT": "https://seaweedfs.baseline.test:8333",
+          "CONNECTION_STORAGE_CONTAINERNAME": "fhir.exports",
+          "CONNECTION_STORAGE_ACCESSKEYID": "{{RANDOM:S3_ACCESS_KEY_ID}}",
+          "CONNECTION_STORAGE_SECRETACCESSKEY": "{{RANDOM:S3_SECRET_ACCESS_KEY}}"
+        }
+      }
+    },
+    "local-s3-missing-secret": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "CONNECTION_STORAGE_SECRETACCESSKEY" ],
+        "set": {
+          "FhirServer__Operations__Export__Enabled": "true",
+          "CONNECTION_STORAGE_ENDPOINT": "https://seaweedfs.baseline.test:8333",
+          "CONNECTION_STORAGE_CONTAINERNAME": "fhir.exports",
+          "CONNECTION_STORAGE_ACCESSKEYID": "{{RANDOM:S3_ACCESS_KEY_ID}}"
+        }
+      }
+    },
+    "local-s3-missing-container": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [ "CONNECTION_STORAGE_CONTAINERNAME" ],
+        "set": {
+          "FhirServer__Operations__Export__Enabled": "true",
+          "CONNECTION_STORAGE_ENDPOINT": "https://seaweedfs.baseline.test:8333",
+          "CONNECTION_STORAGE_ACCESSKEYID": "{{RANDOM:S3_ACCESS_KEY_ID}}",
+          "CONNECTION_STORAGE_SECRETACCESSKEY": "{{RANDOM:S3_SECRET_ACCESS_KEY}}"
+        }
+      }
+    },
+    "local-s3-with-azure-storage": {
+      "baseFile": "configuration/azlocal.base.env.json",
+      "environment": {
+        "unset": [],
+        "set": {
+          "FhirServer__Operations__Export__Enabled": "true",
+          "CONNECTION_STORAGE_ENDPOINT": "https://seaweedfs.baseline.test:8333",
+          "CONNECTION_STORAGE_CONTAINERNAME": "fhir.exports",
+          "CONNECTION_STORAGE_ACCESSKEYID": "{{RANDOM:S3_ACCESS_KEY_ID}}",
+          "CONNECTION_STORAGE_SECRETACCESSKEY": "{{RANDOM:S3_SECRET_ACCESS_KEY}}",
+          "FhirServer__Operations__Export__StorageAccountUri": "https://baselinestorage.blob.core.windows.net"
+        }
+      }
+    },
+    "azure-uri": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": { "unset": [], "set": {} }
+    },
+    "azure-connection-string": {
+      "baseFile": "configuration/azure.base.env.json",
+      "environment": {
+        "unset": [ "FhirServer__Operations__Export__StorageAccountUri", "FhirServer__Operations__IntegrationDataStore__StorageAccountUri" ],
+        "set": {
+          "FhirServer__Operations__Export__StorageAccountConnection": "DefaultEndpointsProtocol=https;AccountName=baselinestorage;AccountKey={{RANDOM_BASE64:AZURE_STORAGE_KEY}};EndpointSuffix=core.windows.net",
+          "FhirServer__Operations__IntegrationDataStore__StorageAccountConnection": "DefaultEndpointsProtocol=https;AccountName=baselinestorage;AccountKey={{RANDOM_BASE64:AZURE_STORAGE_KEY}};EndpointSuffix=core.windows.net"
+        }
+      }
+    }
+  },
+  "placeholderNote": "{{RANDOM_BASE64:<name>}} is 64 random bytes, base64-encoded, generated in memory (a syntactically valid but meaningless account key)."
+}

@@ -1,0 +1,12 @@
+{
+  "fhirVersion": "R4",
+  "processingError": "raise",
+  "fhirPathRules": [
+    { "path": "Patient.name", "method": "redact" },
+    { "path": "Patient.birthDate", "method": "dateShift" }
+  ],
+  "parameters": {
+    "dateShiftKey": "BASELINE-SYNTHETIC-NOT-A-SECRET",
+    "enablePartialAgesForRedact": true
+  }
+}

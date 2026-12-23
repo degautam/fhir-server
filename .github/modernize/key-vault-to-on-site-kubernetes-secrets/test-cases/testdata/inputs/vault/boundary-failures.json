@@ -1,0 +1,17 @@
+{
+  "description": "Failure behaviors injected at the substituted vault and credential boundaries. Messages are synthetic and contain no secret value.",
+  "vaultListForbidden": {
+    "testCase": "TC-R4WEB-011",
+    "operation": "list secrets (first page)",
+    "httpStatus": 403,
+    "errorCode": "Forbidden",
+    "errorMessage": "Synthetic baseline: caller is not authorized to list secrets."
+  },
+  "credentialUnavailable": {
+    "testCase": "TC-R4WEB-012",
+    "operation": "access-token request on the credential substitute",
+    "behavior": "throws",
+    "exceptionKind": "credential unavailable",
+    "message": "Synthetic baseline: managed identity is not available."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "Expected state for TC-R4WEB-004 (configuration/local.dictionary-expansion.env.json).",
+  "configuration": {
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides:account": "no-version",
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides:visionprescription": "versioned",
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides:activitydefinition": "versioned-update",
+    "BaselineProbe:BraceNotJson": "{not-json}"
+  },
+  "sectionChildren": {
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides": ["account", "activitydefinition", "visionprescription"],
+    "BaselineProbe:BraceNotJson": []
+  },
+  "boundOptions": {
+    "IOptions<CoreFeatureConfiguration>.Value.Versioning.ResourceTypeOverrides": {
+      "count": 3,
+      "entries": {
+        "account": "no-version",
+        "visionprescription": "versioned",
+        "activitydefinition": "versioned-update"
+      }
+    }
+  },
+  "boundaries": {
+    "vaultConfigurationProviders": 0,
+    "outboundRequests": 0
+  }
+}

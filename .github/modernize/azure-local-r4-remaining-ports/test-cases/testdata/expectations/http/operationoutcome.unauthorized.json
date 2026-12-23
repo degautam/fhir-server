@@ -1,0 +1,11 @@
+{
+  "description": "Expected 401 body (FhirController.CustomError, status 401). Same contract as the Key Vault port's frozen expectation. 'id' carries the request correlation id: it must be present and non-empty, and its value is not compared.",
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "error",
+      "code": "login",
+      "diagnostics": "Authentication failed."
+    }
+  ]
+}

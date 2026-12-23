@@ -1,0 +1,12 @@
+Execute the plan in .github/modernize/azure-local-r4-remaining-ports/plan.md (tasks in .metadata/tasks.json).
+
+RESUME: tasks 001-setupBaseline, 002, 003 and 004 already have status "success" in tasks.json and their changes are present, uncommitted, in the working tree. Do NOT redo them. Start at 005-integrationTest-keycloak-oidc and continue through 013-integrationTest-azure-local-hosting in dependency order. The previous run failed at task 005 with a model-service error ("400 The requested model is not supported") before 005 recorded anything; treat 005 as not started.
+
+Hard constraints, for the coordinator and every sub-agent:
+1. No git commit, push, stash, reset/discard or new branch, and no version-control checkpoint commits. Leave every change uncommitted on users/degautam/azure-local-port; the user commits at the end.
+2. Don't touch the untracked folder samples/azure-local/aks/ and don't modify samples/azure-local/k3d/.
+3. Record actual start and finish timestamps (+05:30) for each task in plan.md's "Execution Timeline" table and in each taskSummary. Note in the timeline that the first run stopped after 004 (22:06 on 2026-12-10, model-service error) and execution resumed on 2026-12-11. Task 013 must report the total elapsed time from 2026-12-10T19:39+05:30 and the active working time (sum of task durations, excluding the overnight gap).
+4. Build and test with `dotnet` on PATH (C:\Program Files\dotnet, SDK 11.0.101). Don't use $env:LOCALAPPDATA\Microsoft\dotnet; it doesn't exist on this machine. Never edit global.json. Pass -p:WarningsNotAsErrors=NU1903: the NuGet audit advisories for Microsoft.Bcl.Cryptography 10.0.2 and Microsoft.AspNetCore.Mvc.NewtonsoftJson 11.0.0 are pre-existing (see 001-setupBaseline/baseline-summary.md) and out of scope. Tests use Microsoft.Testing.Platform: dotnet test --project <csproj> with --filter-class, --filter-method or --treenode-filter, not VSTest --filter. The E2E projects' VerifyExactSdkVersion failure and the 188 time-zone unit-test failures in preexisting-test-failures.md are pre-existing; don't fix them.
+5. Follow the rulebook in .github/modernize/rulebook/, the checklist in .github/modernize/azure-local-runbook.md and the skill named in each task (.github/skills/<name>/SKILL.md). The Azure path stays the default and unchanged; the Azure Local path is selected by configuration; R4 host only.
+
+Finish with a summary: per-task status, files changed, build and test commands with results, per-task timestamps, total elapsed and active time, and everything reported as UNVERIFIED.

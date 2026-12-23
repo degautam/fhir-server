@@ -1,0 +1,13 @@
+{
+  "description": "Same as inputs/tokens/reader.claims.json, but expired 600 seconds before the request. That is beyond the default 300-second clock skew of the JWT bearer handler.",
+  "header": { "alg": "RS256", "kid": "baseline-kid-1", "typ": "JWT" },
+  "claims": {
+    "iss": "https://idp.baseline.test",
+    "aud": "https://fhir.baseline.test",
+    "oid": "00000000-0000-0000-0000-00000000b004",
+    "sub": "baseline-expired",
+    "appid": "baselineReaderApp",
+    "roles": ["globalReader"]
+  },
+  "lifetime": { "notBeforeOffsetSeconds": -3600, "expiresOffsetSeconds": -600 }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Synthetic Entra-shaped (v2.0) discovery document for the Azure-branch cases, served only by the substituted identity-discovery handler at https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0/.well-known/openid-configuration. The host is synthetic on purpose: no real Entra host is ever addressed. jwks_uri serves one RSA public JWK (kid 'azure-entra-kid-1') generated in memory per test run.",
+  "issuer": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0",
+  "authorization_endpoint": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/oauth2/v2.0/authorize",
+  "token_endpoint": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/oauth2/v2.0/token",
+  "jwks_uri": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/discovery/v2.0/keys",
+  "response_types_supported": [ "code", "id_token", "code id_token", "id_token token" ],
+  "subject_types_supported": [ "pairwise" ],
+  "id_token_signing_alg_values_supported": [ "RS256" ],
+  "scopes_supported": [ "openid", "profile", "email", "offline_access" ]
+}

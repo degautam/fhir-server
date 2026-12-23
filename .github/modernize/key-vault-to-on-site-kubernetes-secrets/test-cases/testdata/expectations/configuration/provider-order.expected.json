@@ -1,0 +1,48 @@
+{
+  "description": "Relative order (lowest to highest precedence) of the configuration sources composed by the R4 host. The assertion covers only the listed kinds, in this relative order. The chained host-settings source that the web host adds first is outside the assertion. Kinds are resource-neutral labels; map each to the concrete provider type in the test.",
+  "local": {
+    "testCase": "TC-R4WEB-006",
+    "inputs": "configuration/local.dev-auth.env.json",
+    "relativeOrder": [
+      "json-file:appsettings.json",
+      "json-file:appsettings.Production.json (optional; present as a source even though the file does not exist)",
+      "environment-variables (all, no prefix)",
+      "command-line",
+      "dictionary-expansion over environment-variables",
+      "development-auth-environment"
+    ],
+    "absent": ["user-secrets", "key-vault"],
+    "counts": { "key-vault": 0, "development-auth-environment": 1, "dictionary-expansion over environment-variables": 1 },
+    "effectiveValues": {
+      "DevelopmentIdentityProvider:Enabled": "True",
+      "FhirServer:Security:Authentication:Audience": "fhir-api",
+      "DevelopmentIdentityProvider:ClientApplications:0:Id": "baselineReaderApp"
+    }
+  },
+  "azure": {
+    "testCase": "TC-R4WEB-008",
+    "inputs": ["configuration/azure.base.env.json", "configuration/local.dev-auth.env.json (TestAuthEnvironment__FilePath only)", "inputs/vault/vault.dev-auth.secrets.json"],
+    "relativeOrder": [
+      "json-file:appsettings.json",
+      "json-file:appsettings.Production.json (optional; present as a source even though the file does not exist)",
+      "environment-variables (all, no prefix)",
+      "command-line",
+      "dictionary-expansion over environment-variables",
+      "key-vault",
+      "development-auth-environment"
+    ],
+    "absent": ["user-secrets"],
+    "counts": { "key-vault": 1, "development-auth-environment": 1, "dictionary-expansion over environment-variables": 1 },
+    "keyVault": {
+      "vaultUri": "https://baseline-kv.vault.azure.net/",
+      "credentialKind": "system-assigned managed identity (no client ID, no resource ID)",
+      "reloadInterval": "none (no periodic polling)"
+    },
+    "effectiveValues": {
+      "SqlServer:ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_kv_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-KV-SQL-V1",
+      "DevelopmentIdentityProvider:Enabled": "True",
+      "FhirServer:Security:Authentication:Audience": "fhir-api"
+    },
+    "note": "The development-auth source decides whether to set its default audience from the configuration built before the vault source is added. Because the audience exists only in the vault, the development-auth default 'fhir-api' is written after the vault and wins."
+  }
+}

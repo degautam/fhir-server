@@ -1,0 +1,47 @@
+{
+  "description": "Expected state after composing the host with configuration/azure.base.env.json and inputs/vault/vault.v1.secrets.json (TC-R4WEB-007, TC-R4WEB-009 vault-v1 part, TC-R4WEB-010).",
+  "configuration": {
+    "SqlServer:ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_kv_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-KV-SQL-V1",
+    "FhirServer:Operations:Export:StorageAccountConnection": "BASELINE-SENTINEL-KV-EXPORT-V1",
+    "CosmosDb:Host": "https://cosmos-env.baseline.test:443/",
+    "Baseline:Nested:Triple:Key": "kv-triple",
+    "Baseline-Single-Dash": "kv-single-dash",
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides": "{ \"account\": \"no-version\", \"visionprescription\": \"versioned\" }",
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides:patient": "versioned-update"
+  },
+  "absentKeys": [
+    "Baseline:Single:Dash",
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides:account",
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides:visionprescription"
+  ],
+  "sectionChildren": {
+    "FhirServer:CoreFeatures:Versioning:ResourceTypeOverrides": ["patient"]
+  },
+  "boundOptions": {
+    "IOptions<SqlServerDataStoreConfiguration>.Value.ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_kv_v1;Encrypt=True;Application Name=BASELINE-SENTINEL-KV-SQL-V1",
+    "IOptions<ExportJobConfiguration>.Value.StorageAccountConnection": "BASELINE-SENTINEL-KV-EXPORT-V1",
+    "IOptions<CoreFeatureConfiguration>.Value.Versioning.ResourceTypeOverrides": { "count": 1, "entries": { "patient": "versioned-update" } }
+  },
+  "vaultTraffic": {
+    "listOperations": 1,
+    "secretGetOperations": 5,
+    "secretGetNames": [
+      "SqlServer--ConnectionString",
+      "FhirServer--Operations--Export--StorageAccountConnection",
+      "Baseline--Nested--Triple--Key",
+      "Baseline-Single-Dash",
+      "FhirServer--CoreFeatures--Versioning--ResourceTypeOverrides"
+    ],
+    "notFetched": ["CosmosDb--Host"],
+    "requestsOutsideSubstitutedTransport": 0
+  },
+  "emptyVault": {
+    "testCase": "TC-R4WEB-009",
+    "inputs": "inputs/vault/vault.empty.secrets.json",
+    "listOperations": 1,
+    "secretGetOperations": 0,
+    "configuration": {
+      "SqlServer:ConnectionString": "Server=tcp:sql.baseline.test,1433;Initial Catalog=fhir_cmdline_shadowed;Encrypt=True;Application Name=BASELINE-SENTINEL-CMDLINE-SHADOWED"
+    }
+  }
+}

@@ -605,6 +605,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Import
         {
             var jobInfo = new JobInfo
             {
+                CreateDate = DateTime.UtcNow,
                 Definition = JsonConvert.SerializeObject(data),
                 Result = result != null ? JsonConvert.SerializeObject(result) : null,
             };

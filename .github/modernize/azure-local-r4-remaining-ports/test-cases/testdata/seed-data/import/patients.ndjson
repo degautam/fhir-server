@@ -1,0 +1,3 @@
+{"resourceType":"Patient","id":"azlocal-import-001","active":true,"name":[{"family":"Importer","given":["One"]}],"gender":"male","birthDate":"1990-02-03"}
+{"resourceType":"Patient","id":"azlocal-import-002","active":true,"name":[{"family":"Importer","given":["Two"]}],"gender":"female","birthDate":"1991-04-05"}
+{"resourceType":"Patient","id":"azlocal-import-003","active":false,"name":[{"family":"Ïmpörtér","given":["Drei"]}],"gender":"other","birthDate":"1992-06-07"}

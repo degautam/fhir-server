@@ -287,6 +287,7 @@ namespace Microsoft.Health.Fhir.SqlServer.UnitTests.Features.Operations.Export
                 var orchestratorJob = new JobInfo()
                 {
                     Id = orchestratorJobId,
+                    CreateDate = DateTime.UtcNow,
                     GroupId = groupId,
                     Status = JobStatus.Running,
                     Definition = JsonConvert.SerializeObject(orchestratorRecord),

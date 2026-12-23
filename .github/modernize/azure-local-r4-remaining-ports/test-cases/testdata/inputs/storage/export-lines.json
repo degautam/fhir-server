@@ -1,0 +1,10 @@
+{
+  "description": "Lines passed to IExportDestinationClient.WriteFilePart in TC-S3 export cases (one call per line, in order). At the snapshot, AzureExportDestinationClient writes each line with StreamWriter.WriteLine (UTF-8, no BOM, Environment.NewLine terminator). The expected committed object content is therefore each line in UTF-8 followed by Environment.NewLine of the test platform, with no BOM.",
+  "fileName": "Patient-1.ndjson",
+  "containerId": "exportbaseline",
+  "lines": [
+    "{\"resourceType\":\"Patient\",\"id\":\"azlocal-patient-001\",\"meta\":{\"versionId\":\"1\"}}",
+    "{\"resourceType\":\"Patient\",\"id\":\"azlocal-patient-002\",\"meta\":{\"versionId\":\"1\"},\"name\":[{\"family\":\"Müller-Ñúñez 李\"}]}",
+    "{\"resourceType\":\"Patient\",\"id\":\"azlocal-patient-003\",\"meta\":{\"versionId\":\"2\"}}"
+  ]
+}

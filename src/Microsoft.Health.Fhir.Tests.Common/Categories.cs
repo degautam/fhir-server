@@ -74,6 +74,12 @@ namespace Microsoft.Health.Fhir.Tests.Common
         public const string IndexAndReindex = nameof(IndexAndReindex);
 
         /// <summary>
+        /// Sign-in with an OpenID Connect issuer other than Microsoft Entra ID (Keycloak on Azure Local): startup settings
+        /// checks and discovery without an Entra ID fallback.
+        /// </summary>
+        public const string KeycloakAuthentication = nameof(KeycloakAuthentication);
+
+        /// <summary>
         /// Marks tests that exercise the full reindex operation. Allows CI cosmos pipeline to skip them
         /// (kept SQL-only) without affecting other IndexAndReindex-tagged tests like BulkDelete or
         /// CustomSearchParam, which still validate reindex-adjacent behavior on cosmos.
@@ -96,6 +102,8 @@ namespace Microsoft.Health.Fhir.Tests.Common
 
         public const string Search = nameof(Search);
 
+        public const string SecretsConfiguration = nameof(SecretsConfiguration);
+
         public const string Security = nameof(Security);
 
         public const string SearchParameterStatus = nameof(SearchParameterStatus);
@@ -105,11 +113,34 @@ namespace Microsoft.Health.Fhir.Tests.Common
         /// </summary>
         public const string Serialization = nameof(Serialization);
 
+        /// <summary>
+        /// Service credentials for Azure Local: the Keycloak service-account credential selected by IDENTITY_TOKEN_FILE,
+        /// IDENTITY_CLIENT_ID and IDENTITY_TOKEN_ENDPOINT in place of the Azure managed identity, with no fallback.
+        /// </summary>
+        public const string ServiceCredentials = nameof(ServiceCredentials);
+
         public const string ServiceRuntimeState = nameof(ServiceRuntimeState);
+
+        /// <summary>
+        /// Object storage on Azure Local: the S3 implementation (SeaweedFS) of the export destination, the import integration
+        /// data store and the anonymization configuration provider, selected by the CONNECTION_STORAGE_* settings, with no
+        /// Azure Blob fallback.
+        /// </summary>
+        public const string S3ObjectStorage = nameof(S3ObjectStorage);
 
         public const string SmartOnFhir = nameof(SmartOnFhir);
 
         public const string Sort = nameof(Sort);
+
+        /// <summary>
+        /// Offline production-host SQL connection selection for Azure Local; no connection is opened.
+        /// </summary>
+        public const string SqlServerContainer = nameof(SqlServerContainer);
+
+        /// <summary>
+        /// Telemetry exporter selection for Azure Local: OpenTelemetry over OTLP (Telemetry__Exporter).
+        /// </summary>
+        public const string TelemetryOtlp = nameof(TelemetryOtlp);
 
         public const string Throttling = nameof(Throttling);
 

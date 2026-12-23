@@ -1,0 +1,13 @@
+{
+  "description": "Expected startup / acquisition failures for TC-MI. Messages must name the setting and must not contain any value from the case inputs (token file path, token content, client id, access tokens).",
+  "startupFailures": {
+    "local-identity-missing-endpoint": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "IDENTITY_TOKEN_ENDPOINT" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "fhir-server-workload" ] },
+    "local-identity-missing-client-id": { "exceptionType": "System.InvalidOperationException", "messageMustContain": [ "IDENTITY_CLIENT_ID" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "keycloak.baseline.test" ] }
+  },
+  "acquisitionFailures": {
+    "local-identity-token-file-absent": { "exceptionTypeAnyOf": [ "Microsoft.Health.Fhir.Core.Features.Operations.AccessTokenProviderException", "Azure.Identity.AuthenticationFailedException", "System.InvalidOperationException" ], "messageMustContain": [ "IDENTITY_TOKEN_FILE" ], "messageMustNotContain": [ "BASELINE-SENTINEL", "sa-token-missing" ], "tokenEndpointRequests": 0 },
+    "invalid-client": { "exceptionTypeAnyOf": [ "Microsoft.Health.Fhir.Core.Features.Operations.AccessTokenProviderException", "Azure.Identity.AuthenticationFailedException", "System.InvalidOperationException" ], "messageMustNotContain": [ "BASELINE-SENTINEL" ], "tokenEndpointRequests": 1 },
+    "unavailable": { "exceptionTypeAnyOf": [ "Microsoft.Health.Fhir.Core.Features.Operations.AccessTokenProviderException", "Azure.Identity.AuthenticationFailedException", "System.InvalidOperationException", "System.Net.Http.HttpRequestException" ], "messageMustNotContain": [ "BASELINE-SENTINEL" ], "tokenEndpointRequestsAtLeast": 1 }
+  },
+  "note": "Azure.Identity.AuthenticationFailedException is listed only as an exception *type name* the port may reuse; it does not permit constructing any Azure.Identity credential."
+}

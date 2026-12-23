@@ -1,0 +1,11 @@
+{
+  "task": "012-transform-container-apps-app-service-to-aks-radius",
+  "attempt": 1,
+  "start": "2026-12-11T14:54:55.4244009+05:30",
+  "end": "2026-12-11T15:09:49.5809366+05:30",
+  "elapsedWallClock": "00:14:54.1565357",
+  "elapsedSeconds": "894.1565357",
+  "cumulativeSeconds": "894.1565357",
+  "gapsExcluded": true,
+  "note": "Finish checkpoint after actual report/TRX/schema/integrity readback; only timing/status serialization and final readback follow."
+}

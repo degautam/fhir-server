@@ -50,6 +50,22 @@ Example of the URL used to queue a new export job:
 https://test-fhir-server/$export
 ```
 
+### S3-compatible object storage on Azure Local
+
+On Azure Local, where Azure Storage isn't available, the server exports to the site's SeaweedFS object store through its S3 API instead. It is selected by the values of the Radius connection named `storage`, which the platform sets on the container:
+
+| Variable | Value |
+|---|---|
+| `CONNECTION_STORAGE_ENDPOINT` | The `https` endpoint of the S3 store (scheme, host and port only) |
+| `CONNECTION_STORAGE_CONTAINERNAME` | The bucket |
+| `CONNECTION_STORAGE_ACCESSKEYID` | The S3 access key ID, from a Kubernetes Secret |
+| `CONNECTION_STORAGE_SECRETACCESSKEY` | The S3 secret access key, from a Kubernetes Secret |
+
+- When none of them is set, Azure Blob Storage is used as described above. When only some are set, or when the Azure storage settings (`FhirServer:Operations:Export:StorageAccountUri`/`StorageAccountConnection`, `FhirServer:Operations:IntegrationDataStore:StorageAccountUri`/`StorageAccountConnection`) are also set, the server fails at startup and names the settings, never their values. There is no fallback from one store to the other.
+- The bucket holds everything: each export container becomes a key prefix, so the export file `<file>` of container `<container>` is the object `<container>/<file>`, returned as the path-style URL `<endpoint>/<bucket>/<container>/<file>`. The bucket is created when an export connects if it doesn't exist. Container names follow the Azure Blob rules (3 to 63 lower-case letters, digits and single hyphens).
+- Anonymization configurations are the objects `anonymization/<name>`. Configuration collections from a container registry (`_anonymizationConfigCollectionReference`) aren't available with the S3 store.
+- Requests are signed with Signature V4 (region `us-east-1`). The store's certificate is validated against the trusted CAs; on Azure Local the site CA comes from `SSL_CERT_FILE`. The keys are never logged.
+
 ## What is supported
 
 For more details on Bulk Export, see the [Azure API for FHIR Export Data page](https://docs.microsoft.com/en-us/azure/healthcare-apis/fhir/export-data). 

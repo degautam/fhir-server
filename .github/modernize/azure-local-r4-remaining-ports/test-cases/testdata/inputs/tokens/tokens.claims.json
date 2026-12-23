@@ -1,0 +1,57 @@
+{
+  "description": "Token claim templates. Each token is minted at test runtime: header alg RS256 with the 'kid' below, signed with the matching in-memory RSA-2048 key, whose public part is served only by the substituted jwks_uri. 'nbf' = now + notBeforeOffsetSeconds, 'exp' = now + expiresOffsetSeconds, 'iat' = nbf. Never commit or log key material or minted tokens (rule R10). Keycloak tokens carry claims through protocol mappers with the same names as Entra ('aud', 'roles', 'oid', 'scope', 'fhirUser').",
+  "tokens": {
+    "kc-reader": {
+      "kid": "azlocal-kc-kid-1",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": "fhir-api", "sub": "kc-reader", "oid": "00000000-0000-0000-0000-0000000000e1", "azp": "baseline-reader-client", "roles": [ "globalReader" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "kc-reader-single-role-string": {
+      "kid": "azlocal-kc-kid-1",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": "fhir-api", "sub": "kc-reader-single", "oid": "00000000-0000-0000-0000-0000000000e2", "azp": "baseline-reader-client", "roles": "globalReader" },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "kc-reader-multi-audience": {
+      "kid": "azlocal-kc-kid-1",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": [ "account", "fhir-api" ], "sub": "kc-reader-multi", "oid": "00000000-0000-0000-0000-0000000000e3", "azp": "baseline-reader-client", "roles": [ "globalReader" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "kc-no-roles": {
+      "kid": "azlocal-kc-kid-1",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": "fhir-api", "sub": "kc-no-roles", "oid": "00000000-0000-0000-0000-0000000000e4", "azp": "baseline-reader-client", "roles": [] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "kc-wrong-audience": {
+      "kid": "azlocal-kc-kid-1",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": "account", "sub": "kc-wrong-aud", "oid": "00000000-0000-0000-0000-0000000000e5", "azp": "baseline-reader-client", "roles": [ "globalReader" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "kc-expired": {
+      "kid": "azlocal-kc-kid-1",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": "fhir-api", "sub": "kc-expired", "oid": "00000000-0000-0000-0000-0000000000e6", "azp": "baseline-reader-client", "roles": [ "globalReader" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -3600, "expiresOffsetSeconds": -600 }
+    },
+    "kc-unknown-signing-key": {
+      "kid": "azlocal-kc-kid-unpublished",
+      "signWith": "a second in-memory RSA-2048 key that is NOT published at jwks_uri",
+      "claims": { "iss": "https://keycloak.baseline.test/realms/fhir", "aud": "fhir-api", "sub": "kc-forged", "oid": "00000000-0000-0000-0000-0000000000e7", "azp": "baseline-reader-client", "roles": [ "globalAdmin" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "entra-reader-on-keycloak-host": {
+      "kid": "azure-entra-kid-1",
+      "signWith": "the Entra-branch in-memory key, which is NOT published by the Keycloak jwks_uri",
+      "claims": { "iss": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0", "aud": "fhir-api", "sub": "entra-reader", "oid": "00000000-0000-0000-0000-0000000000a2", "tid": "00000000-0000-0000-0000-0000000000a1", "roles": [ "globalReader" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "entra-reader": {
+      "kid": "azure-entra-kid-1",
+      "claims": { "iss": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0", "aud": "https://fhir.azure.baseline.test", "sub": "entra-reader", "oid": "00000000-0000-0000-0000-0000000000a2", "tid": "00000000-0000-0000-0000-0000000000a1", "appid": "baseline-reader-app", "roles": [ "globalReader" ] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    },
+    "entra-no-roles": {
+      "kid": "azure-entra-kid-1",
+      "claims": { "iss": "https://entra.baseline.test/00000000-0000-0000-0000-0000000000a1/v2.0", "aud": "https://fhir.azure.baseline.test", "sub": "entra-no-roles", "oid": "00000000-0000-0000-0000-0000000000a3", "tid": "00000000-0000-0000-0000-0000000000a1", "appid": "baseline-reader-app", "roles": [] },
+      "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+    }
+  }
+}

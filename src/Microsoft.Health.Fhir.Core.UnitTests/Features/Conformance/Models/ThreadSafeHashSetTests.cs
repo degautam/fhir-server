@@ -21,6 +21,69 @@ namespace Microsoft.Health.Fhir.Core.UnitTests.Features.Conformance.Models
     public class ThreadSafeHashSetTests
     {
         [Fact]
+        public void GivenASet_WhenMaterializedBeforeMutation_ThenSnapshotIsIndependent()
+        {
+            // Arrange
+            var hashSet = new ThreadSafeHashSet<int>();
+            hashSet.Add(1);
+            hashSet.Add(2);
+
+            // Act
+            var snapshot = hashSet.ToList();
+            hashSet.Clear();
+            hashSet.Add(3);
+
+            // Assert
+            Assert.Equal(new[] { 1, 2 }, snapshot.OrderBy(value => value));
+            Assert.Equal(new[] { 3 }, hashSet.ToList());
+        }
+
+        [Fact]
+        public async Task GivenConcurrentMutation_WhenRepeatedlyMaterialized_ThenSnapshotsContainOnlyUniqueAddedValues()
+        {
+            // Arrange
+            var hashSet = new ThreadSafeHashSet<int>();
+            hashSet.Add(-1);
+            using var started = new ManualResetEventSlim();
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var writer = Task.Run(() =>
+            {
+                started.Set();
+                while (!cancellation.IsCancellationRequested)
+                {
+                    for (int value = 1; value <= 100; value++)
+                    {
+                        hashSet.Add(value);
+                    }
+
+                    for (int value = 1; value <= 100; value++)
+                    {
+                        hashSet.Remove(value);
+                    }
+                }
+            });
+
+            // Act & Assert
+            try
+            {
+                Assert.True(started.Wait(TimeSpan.FromSeconds(10)));
+                for (int iteration = 0; iteration < 1000; iteration++)
+                {
+                    cancellation.Token.ThrowIfCancellationRequested();
+                    var snapshot = hashSet.ToList();
+                    Assert.Contains(-1, snapshot);
+                    Assert.Equal(snapshot.Count, snapshot.Distinct().Count());
+                    Assert.All(snapshot, value => Assert.True(value == -1 || (value >= 1 && value <= 100)));
+                }
+            }
+            finally
+            {
+                cancellation.Cancel();
+                await writer;
+            }
+        }
+
+        [Fact]
         public void GivenASetOfRegularBasicOperations_WhenExecuted_ThenTheyShouldBehaveAsExpected()
         {
             // Create a new instance of ThreadSafeHashSet

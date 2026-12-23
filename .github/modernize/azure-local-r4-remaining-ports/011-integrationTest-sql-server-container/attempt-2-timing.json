@@ -1,0 +1,12 @@
+{
+  "task": "011-integrationTest-sql-server-container",
+  "attempt": 2,
+  "start": "2026-12-11T14:34:37.7677775+05:30",
+  "end": "2026-12-11T14:53:02.7963105+05:30",
+  "elapsed": "00:18:25.0285330",
+  "elapsedSeconds": 1105.028533,
+  "priorAttempt1Seconds": 346.7834407,
+  "cumulativeSeconds": 1451.8119737,
+  "gapsExcluded": true,
+  "note": "Finish after final report/TRX/schema/integrity readback. Only final timing serialization/readback follows; no invented active duration."
+}

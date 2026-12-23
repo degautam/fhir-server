@@ -1,0 +1,13 @@
+{
+  "description": "Claims template for a token minted at test runtime. Sign it with RS256 using an RSA-2048 key generated in memory for the test run. Publish only the public key, as the single JWK (kid 'baseline-kid-1') served at jwks_uri by the substituted identity-discovery handler. Never commit or log key material or minted tokens.",
+  "header": { "alg": "RS256", "kid": "baseline-kid-1", "typ": "JWT" },
+  "claims": {
+    "iss": "https://idp.baseline.test",
+    "aud": "https://fhir.baseline.test",
+    "oid": "00000000-0000-0000-0000-00000000b001",
+    "sub": "baseline-reader",
+    "appid": "baselineReaderApp",
+    "roles": ["globalReader"]
+  },
+  "lifetime": { "notBeforeOffsetSeconds": -60, "expiresOffsetSeconds": 3600 }
+}

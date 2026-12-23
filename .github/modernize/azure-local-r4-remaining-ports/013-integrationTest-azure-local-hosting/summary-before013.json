@@ -1,0 +1,185 @@
+{
+  "version": "1.0",
+  "taskSummaries": [
+    {
+      "id": "010-transform-azure-sql-to-sql-server-container",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Azure SQL with Entra/managed identity (retained for Azure)",
+        "migrationTo": "SQL Server2025+ native login with verified TLS; R4/shared offline acceptance passed"
+      },
+      "risks": [
+        "Real SQL2025/login/site-CA TLS/schema execution UNVERIFIED: Docker daemon pipe unavailable; approved offline criteria only.",
+        "CVE tool fetch failed; test tool Debug/bare-dotnet wrapper failed. Explicit mandated Release build/tests independently pass; neither tool failure is counted passed.",
+        "Frozen SQL prose assumes MSI/ManagedIdentity enum equality, but actual driver distinguishes them. New Azure-twin unit test asserts exact configured authentication; frozen bundle unchanged."
+      ],
+      "followUps": [
+        "Only010 complete. Strict solution0warnings/errors;31new tests pass;final5933selected/5923pass/10existing skips. Stop before011–013.",
+        "Evidence:010-transform-azure-sql-to-sql-server-container/verification-summary.md;TestResults/010-attempt1-*. Preserve009cumulative4029.1653955s and attempt3 uncertainty.",
+        "Attempt1 2026-12-11T13:57:36.1451870+05:30 to2026-12-11T14:17:06.8342465+05:30;elapsed/cumulative010=1170.6890595s;gaps excluded;final timing serialization only."
+      ]
+    },
+    {
+      "id": "011-integrationTest-sql-server-container",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 10,
+        "passed": 10,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Live SQL2025+/schema/login/site-CA wire TLS and platform Secret delivery remain UNVERIFIED; task011 passes approved mocked-only acceptance, not live-service validation.",
+        "CVE tool fetch failed, UNVERIFIED; consistency tool returned empty diff. Manual scoped review and actual completeness searches performed; no production behavior/dependency changes."
+      ],
+      "followUps": [
+        "Only011 complete; stop before012/013. SQL10/10,combined107/107;units5826pass/10existing skips;strict build0warnings/errors. Evidence:011 verification-summary.md;TestResults/011-attempt2-*.",
+        "Formal re-freeze history/before-after manifests:011-integrationTest-sql-server-container/refreeze-20261211/history.md. Exact MSI8,unchanged Azure input; TC005 valid128-char special password.",
+        "Attempt2 2026-12-11T14:34:37.7677775+05:30 to2026-12-11T14:53:02.7963105+05:30;elapsed1105.0285330s;cumulative0111451.8119737s(prior346.7834407s);gaps excluded;final timing serialization only."
+      ]
+    },
+    {
+      "id": "012-transform-container-apps-app-service-to-aks-radius",
+      "type": "transform",
+      "goalStatus": {
+        "migrationFrom": "Azure App Service/Container Apps hosting retained unchanged for Azure",
+        "migrationTo": "Separate R4 Radius portable container/route definition for Azure Local; offline acceptance"
+      },
+      "risks": [
+        "Live image/cluster/Recipe/Secret delivery/ingress/service protocols and disconnected restart UNVERIFIED. Platform must supply pinned Recipes, SQL2025+, verified TLS and site prerequisites.",
+        "Catalog has no telemetry/identity portable types: use Pack otlpEndpoint/oauthIssuer and exact env names. S3 credentials/config use containerEnvFromSecrets only; storage automatic env disabled.",
+        "Health contract retained: initial Degraded=200, not strict dependency readiness. No deployment/image/cluster/resource/VCS actions. Existing production forwarded-header gate reused unchanged."
+      ],
+      "followUps": [
+        "Only012 executes;013 remains pending/unstarted. Definition:deploy/azure-local/r4/app.bicep. Evidence:012-transform-container-apps-app-service-to-aks-radius/verification-summary.md.",
+        "Focused12/12;affected units5838pass/10unchanged skips/0fail. Strict SDK11.0.100 Release build and offline Bicep compile pass. Preserve001-011 and all protected paths.",
+        "Attempt1 start2026-12-11T14:54:55.4244009+05:30;end2026-12-11T15:09:49.5809366+05:30;elapsed/cumulative894.1565357s,gaps excluded. Final timing/status serialization only."
+      ]
+    },
+    {
+      "id": "013-integrationTest-azure-local-hosting",
+      "type": "integrationTest",
+      "risks": [
+        "BLOCKED-WITHOUT-ATTEMPT; dependency evaluation 2026-12-11T11:57:50.1756882+05:30, not task start. 001 remains success; direct prerequisite 012 has not passed; transitive blockers 011, 010 and 009. Task remains pending; no attempt, task timing or active-work duration."
+      ],
+      "followUps": [
+        "Stop under the user's no-remediation/no-bypass decision. No build, test, category regression or static infrastructure validation authorized. Preserve 001-008 success and 009 status/evidence unchanged."
+      ]
+    },
+    {
+      "id": "009-integrationTest-s3-object-storage",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 18,
+        "passed": 18,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Live SeaweedFS wire/auth/TLS UNVERIFIED: Docker daemon unavailable. Task009 passes its explicitly approved mocked-only criteria, not real-service validation.",
+        "Kubernetes delivery, SQL2025, Radius/deployment and disconnected restart remain UNVERIFIED; no downstream task was executed."
+      ],
+      "followUps": [
+        "Only009 complete: full Core1842/1842; S3 18/18; combined97/97; strict solution0 warnings/errors; affected suites pass (Azure10 existing skips). No010–013 execution or VCS mutation.",
+        "Evidence and attempt6 timing:009-integrationTest-s3-object-storage/verification-summary.md; TestResults/009-repair6-*. Preserve frozen baseline and prior UTC/snapshot/dependency repairs.",
+        "Attempt6 2026-12-11 13:14:55.2446594–13:23:45.9703570+05:30:530.7256976s; cumulative4029.1653955s excludes gaps,retains attempt3 reported772.417s uncertainty. Final timing serialization only."
+      ]
+    },
+    {
+      "id": "001-setupBaseline",
+      "type": "setupBaseline",
+      "goalStatus": {
+        "totalTestCases": 71,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "Pre-existing, environmental: NuGet audit NU1903 (Microsoft.Bcl.Cryptography 10.0.2 GHSA-jhxf-6qff-p2jg, Microsoft.AspNetCore.Mvc.NewtonsoftJson 11.0.0 GHSA-ffhp-5cmr-mj35) fails restore under TreatWarningsAsErrors for R4.Web, R4.Api, SqlServer and the R4 integration project; builds need -warnnotaserror:NU1903 -p:WarningsNotAsErrors=NU1903 until the packages are updated (out of scope: code migration only).",
+        "Pre-existing: VerifyExactSdkVersion fails the E2E projects (SDK 11.0.101 installed, 11.0.100 pinned); the mandated %LOCALAPPDATA%\\Microsoft\\dotnet\\dotnet.exe does not exist, so C:\\Program Files\\dotnet\\dotnet.exe (11.0.101) was used.",
+        "Pre-existing: 188 unit tests (Core 49, SqlServer 139) fail on this machine's UTC+05:30 time zone (DateTime->DateTimeOffset out of range); later tasks must compare against 001-setupBaseline/preexisting-test-failures.md instead of expecting a green run.",
+        "44 of 71 cases are new contracts with frozen design choices (connection names 'storage'/'sql', SQL_USERNAME/SQL_PASSWORD, one S3 bucket with container-id key prefixes, CONNECTION_SQL_TLS=required, no Entra-pattern discovery fallback for non-Entra authorities, Telemetry__Exporter unset keeps Azure behavior); a port that needs another choice must re-freeze.",
+        "Several assertions (credential/client construction counts, OTLP delivery) need production seams; without them they must be reported UNVERIFIED. All wire-level checks against Collector, Keycloak, SeaweedFS, SQL Server, Kubernetes and Radius are mocked and UNVERIFIED.",
+        "CVE status unverified: the appmod CVE tool was unreachable (fetch failed)."
+      ],
+      "followUps": [
+        "003/005/007/009/011/013: link test-cases/testdata into test/Microsoft.Health.Fhir.R4.Tests.Integration as the Key Vault port does (rule R12), add the six category constants, assert non-zero selected counts, and keep the 43 SecretsConfiguration tests green.",
+        "004: make OidcDiscoveryService's Entra URL fallback apply only to Entra authorities (TC-KC-013); keep EnableAadSmartOnFhirProxy=false in the Azure Local configuration.",
+        "006: introduce credential-construction seams (IAccessTokenProvider/TokenCredential selection) so TC-MI construction counts are verifiable, and record the S3 and SQL replacements in its inventory for 008/010.",
+        "012: record the pre-task listing and hashes of the untracked samples/azure-local/aks folder before any hosting work, place app.bicep outside samples/templates, samples/azure-local/k3d and samples/azure-local/aks, and record its path.",
+        "Report wire compatibility with a live Collector, Keycloak, SeaweedFS, SQL Server 2025, Kubernetes delivery, rad deploy and the disconnected restart as UNVERIFIED."
+      ]
+    },
+    {
+      "id": "003-integrationTest-telemetry-otlp",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 10,
+        "passed": 10,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "All TC-OTEL checks are mocked (collector, Application Insights/Azure Monitor ingestion, identity discovery, SQL/Blob/Cosmos). Wire compatibility with a live OpenTelemetry Collector (http/protobuf and gRPC, TLS with the site CA via SSL_CERT_FILE) is UNVERIFIED.",
+        "Spec deviation D-1: GET /metadata on the Azure Local base makes the existing SecurityProvider fetch the configured issuer's OIDC discovery document (keycloak.baseline.test) through the mocked identity boundary; the frozen TC-OTEL allowed-host list omits it. Tests 003/005/010 tolerate exactly that one substituted request (never the network). The bundle was not changed; a re-freeze is recommended.",
+        "The OTLP SDK default protocol is gRPC: with OTEL_EXPORTER_OTLP_ENDPOINT on port 4318 and no OTEL_EXPORTER_OTLP_PROTOCOL, exporters target gRPC service paths on the HTTP port (observed in TC-OTEL-008/009). Deployments that use a 4318 collector must set OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf (or use 4317).",
+        "Azure-branch cases (TC-OTEL-001/002) needed SDK side channels switched off or substituted (AI live metrics and IMDS heartbeat; Azure Monitor VM resource detector and statsbeat); their behavior and Azure delivery are UNVERIFIED. The inspector and the VM seam read SDK internals by reflection, so an SDK upgrade may need the test helpers updated (failure is loud, not a silent pass).",
+        "Pre-existing, unchanged: NU1903 (Microsoft.Bcl.Cryptography 10.0.2, Microsoft.AspNetCore.Mvc.NewtonsoftJson 11.0.0) under -warnaserror; E2E VerifyExactSdkVersion (11.0.100 pinned, 11.0.101 used); 188 time-zone unit-test failures (Core/SqlServer, projects not touched by this task). CVE tool unreachable (fetch failed)."
+      ],
+      "followUps": [
+        "Re-freeze TC-OTEL (unfreeze -> amend -> re-validate -> re-freeze): add the configured issuer's discovery document (through the identity substitute) to the TC-OTEL allowed list for EP-2 cases, and state the http/protobuf precondition as OTEL_EXPORTER_OTLP_PROTOCOL in otel.overlays.json; then drop the D-1 allowance note.",
+        "012: set OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf next to OTEL_EXPORTER_OTLP_ENDPOINT when the collector listens on 4318 (or point at 4317 for gRPC).",
+        "005 (Keycloak OIDC): TC-OTEL tests show OidcDiscoveryService being called for every /metadata on the Azure Local base; TC-KC-013 (no Entra-pattern fallback for non-Entra authorities) applies to that same path.",
+        "013: rerun Category=TelemetryOtlp (11 test cases) with the other categories; a live-collector check stays UNVERIFIED unless a container runtime is allowed.",
+        "The azure-committed-defaults overlay and Prometheus endpoint serving have no TC-OTEL case (TC-OTEL-009 composes only); they are covered at unit level by the existing StartupTests and 002's StartupOtlpTelemetryTests."
+      ]
+    },
+    {
+      "id": "005-integrationTest-keycloak-oidc",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 14,
+        "passed": 14,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "All TC-KC checks are mocked: an in-process issuer substitute serves the realm's discovery document and a runtime JWKS and mints synthetic tokens. Sign-in against a real Keycloak container (AD-federated realm, real protocol mappers for aud/roles/oid/scope/fhirUser, key rotation) is UNVERIFIED (validation.md #4, mocked by request), as is TLS to the realm with the site CA via SSL_CERT_FILE.",
+        "Outage latency (pre-existing, not introduced by 004): on a Keycloak discovery outage the default HttpClient transient-error policy (5 retries, 2-32 s) inside OidcDiscoveryService's own policy (3 retries) makes each failed discovery take about 4.4 minutes; /metadata and /.well-known/smart-configuration each wait for it before answering (TC-KC-013 virtualizes the waits, so wall-clock behavior is UNVERIFIED). Entra had the same delay before its fallback.",
+        "TC-KC-013 uses Polly's process-wide test seam Polly.Utilities.SystemClock.SleepAsync while it runs (non-parallel collection, restored on disposal); a Polly policy in a parallel collection at that moment would skip its waits (no false failure). A Polly major-version change may need the test helper updated (compile-time failure, not a silent pass).",
+        "The draft test files came from the aborted first run; they were re-checked case by case and fixed in this run, and a discrimination check on the pre-port snapshot confirms TC-KC-013 fails before 004 (200 with Entra-pattern URLs) and the 13 existing-behavior cases pass before and after.",
+        "Pre-existing, unchanged: NU1903 (Microsoft.Bcl.Cryptography 10.0.2, Microsoft.AspNetCore.Mvc.NewtonsoftJson 11.0.0) under -warnaserror; E2E VerifyExactSdkVersion (11.0.100 pinned, 11.0.101 used); 188 time-zone unit-test failures (Core/SqlServer, not touched). CVE tool unreachable (fetch failed); no package added."
+      ],
+      "followUps": [
+        "Consider a bounded discovery retry for non-Entra authorities (or exclude the OIDC discovery client from the default HttpClient retry policy) so a Keycloak outage answers within seconds; needs its own change and test (not in scope of a test-only task).",
+        "012: keep FhirServer__Security__EnableAadSmartOnFhirProxy=false and set FhirServer__Security__Authentication__Authority/Audience from the realm in the Radius definition; mount the site CA via SSL_CERT_FILE.",
+        "013: rerun Category=KeycloakAuthentication (14 test cases) with the other categories; TC-HOST reuses http-responses.expected.json.",
+        "Run a real Keycloak container check (realm with AD federation, mappers per docs/Authentication.md) when a container runtime is allowed; until then report it UNVERIFIED.",
+        "TC-OTEL re-freeze (003 D-1) still open: the issuer discovery request on GET /metadata is sign-in behavior now covered by TC-KC; add it to the TC-OTEL allowed list."
+      ]
+    },
+    {
+      "id": "007-integrationTest-service-credentials",
+      "type": "integrationTest",
+      "goalStatus": {
+        "totalTestCases": 10,
+        "passed": 10,
+        "failed": 0,
+        "testCasesFile": ".github/modernize/azure-local-r4-remaining-ports/test-cases/test-cases.md"
+      },
+      "risks": [
+        "All TC-MI checks are mocked: an in-process Keycloak token endpoint and a synthetic temporary service-account token file. The token exchange with a real Keycloak container (confidential client with signed-JWT client authentication trusting the cluster service-account issuer, real projected token, client scopes/audience mappers) is UNVERIFIED (validation.md #4, mocked by request), as are real Kubernetes token projection/rotation and TLS to the token endpoint via SSL_CERT_FILE.",
+        "Azure.Identity 1.21 type-forwards DefaultAzureCredential/ManagedIdentityCredential into the Azure.Core 1.64 assembly: any 'assembly is not Azure.Identity' check passes even for Azure credentials. 007 uses a namespace-aware check plus exact types; several task-006 unit-test assertions (StartupServiceCredentialsTests.IsAzureIdentityType, ServiceIdentityServiceCollectionExtensionsTests, KeycloakServiceAccount*Tests) use the assembly name and are vacuous on their own (still covered by exact-type asserts).",
+        "With no IDENTITY_* set on Azure Local, the Azure registrations (AzureAccessTokenProvider/ManagedIdentityCredential, DefaultAzureCredential) stay registered; TC-MI-005 shows nothing resolves them for startup plus an authenticated read, but any future feature that resolves IAccessTokenProvider/TokenCredential without IDENTITY_* would reach IMDS/developer credentials. Deployments must set all three IDENTITY_* (Recipe Pack) or keep the consuming features off (012 settings).",
+        "Discrimination check side effect: on a throwaway pre-port copy (006 seam removed) the real ManagedIdentityCredential probed IMDS and DefaultAzureCredential tried this machine's developer sign-ins (Azure CLI reached Entra, AADSTS500011 for the synthetic resource); no token obtained, copy deleted. Workspace runs made 0 real requests.",
+        "MI-USE-04/05 (export/import Blob initializers with managed identity) are not yet replaced (task 008); they are unreachable on Azure Local only because no StorageAccountUri is set. MI-USE-08 (SQL ActiveDirectoryMSI) awaits task 010.",
+        "Pre-existing, unchanged: NU1903 (Microsoft.Bcl.Cryptography 10.0.2, Microsoft.AspNetCore.Mvc.NewtonsoftJson 11.0.0) under -warnaserror; E2E VerifyExactSdkVersion (11.0.100 pinned, 11.0.101 used); 188 time-zone unit-test failures (Core/SqlServer, not touched). CVE tool unreachable (fetch failed); no package added."
+      ],
+      "followUps": [
+        "009/013: assert TC-MI-009 inventory items MI-USE-04/05 (IExportDestinationClient / IIntegrationDataStoreClient not the Azure Blob implementations) after task 008, and that S3 clients never receive the Keycloak token; reuse CredentialConstructionRecorder for the zero-Azure-credential count.",
+        "011: verify MI-USE-08 (SQL login instead of Authentication=ActiveDirectoryMSI) under TC-SQL; reuse the native-credential dependency check of TC-MI-009 for the SQL builder.",
+        "Strengthen the task-006 unit tests' Azure.Identity checks to use the type namespace (Azure.Identity.*) instead of the assembly name (test-only follow-up; not changed by 007 to avoid redoing 006 work).",
+        "013: rerun Category=ServiceCredentials (11 tests / 10 cases) with the other categories; a real Keycloak token-exchange check stays UNVERIFIED unless a container runtime is allowed.",
+        "Future discrimination runs for credential ports: exclude developer credentials (for example AZURE_TOKEN_CREDENTIALS or a signed-out environment) so the pre-port DefaultAzureCredential chain cannot reach Entra."
+      ]
+    }
+  ]
+}

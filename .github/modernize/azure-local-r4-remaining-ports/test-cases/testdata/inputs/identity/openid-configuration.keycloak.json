@@ -1,0 +1,13 @@
+{
+  "description": "Synthetic Keycloak realm discovery document, served only by the substituted identity-discovery handler at https://keycloak.baseline.test/realms/fhir/.well-known/openid-configuration. jwks_uri serves one RSA public JWK (kid 'azlocal-kc-kid-1') generated in memory per test run (rule R10).",
+  "issuer": "https://keycloak.baseline.test/realms/fhir",
+  "authorization_endpoint": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/auth",
+  "token_endpoint": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token",
+  "introspection_endpoint": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/token/introspect",
+  "jwks_uri": "https://keycloak.baseline.test/realms/fhir/protocol/openid-connect/certs",
+  "response_types_supported": [ "code" ],
+  "subject_types_supported": [ "public" ],
+  "id_token_signing_alg_values_supported": [ "RS256" ],
+  "grant_types_supported": [ "authorization_code", "client_credentials", "refresh_token" ],
+  "scopes_supported": [ "openid", "fhirUser", "launch/patient", "patient/Patient.read" ]
+}

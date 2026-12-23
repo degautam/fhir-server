@@ -72,6 +72,8 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- GHSA-jhxf-6qff-p2jg: pin the transitive IdentityModel/SqlClient dependency. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <!-- Transitive Dependency of Microsoft.Health.SqlServer. Fixing version to mitigate CVE -->
     <PackageReference Include="Azure.Storage.Blobs" />
     <PackageReference Include="System.Drawing.Common" />
