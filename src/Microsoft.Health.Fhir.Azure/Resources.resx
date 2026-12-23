@@ -158,4 +158,34 @@
   <data name="StorageAccountNotFound" xml:space="preserve">
     <value>The storage account not found.</value>
   </data>
+  <data name="S3AnonymizationCollectionNotSupported" xml:space="preserve">
+    <value>Anonymization configuration collections from a container registry are not available with the server's S3 object store. Store the anonymization configuration in the object store instead.</value>
+  </data>
+  <data name="S3ExportJobCreatedForAzureStorage" xml:space="preserve">
+    <value>The export job was created for an Azure storage account, but the server now exports to its S3 object store. Start a new export.</value>
+  </data>
+  <data name="S3ForeignResourceUri" xml:space="preserve">
+    <value>The resource URI does not refer to the server's S3 object store and bucket.</value>
+  </data>
+  <data name="S3ImportSourceNotFound" xml:space="preserve">
+    <value>Input file deleted, renamed, or moved during job. Import processing operation failed.</value>
+  </data>
+  <data name="S3ImportSourceUnauthorized" xml:space="preserve">
+    <value>Due to unauthorized request, import processing operation failed.</value>
+  </data>
+  <data name="S3InvalidBlockList" xml:space="preserve">
+    <value>The specified block list is invalid.</value>
+  </data>
+  <data name="S3InvalidObjectName" xml:space="preserve">
+    <value>The specified object name is invalid: it must not be empty or contain '.' or '..' path segments.</value>
+  </data>
+  <data name="S3InvalidResourceNameCharacters" xml:space="preserve">
+    <value>The specified resource name contains invalid characters.</value>
+  </data>
+  <data name="S3InvalidResourceNameLength" xml:space="preserve">
+    <value>The specified resource name length is not within the permissible limits.</value>
+  </data>
+  <data name="S3ObjectStoreUnreachable" xml:space="preserve">
+    <value>The S3 object store could not be reached.</value>
+  </data>
 </root>

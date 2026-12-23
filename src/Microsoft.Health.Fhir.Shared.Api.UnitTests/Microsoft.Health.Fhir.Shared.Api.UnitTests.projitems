@@ -18,6 +18,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\BulkUpdateControllerTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\DocRefControllerTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\FhirControllerTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\ImportControllerS3EndpointTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\ImportControllerTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\ConvertDataControllerTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\ExportControllerTests.cs" />

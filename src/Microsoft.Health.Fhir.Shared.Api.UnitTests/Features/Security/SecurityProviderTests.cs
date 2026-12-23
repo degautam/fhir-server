@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Health.Fhir.Api.Features.Security;
 using Microsoft.Health.Fhir.Core.Configs;
+using Microsoft.Health.Fhir.Core.Exceptions;
 using Microsoft.Health.Fhir.Core.Features.Conformance;
 using Microsoft.Health.Fhir.Core.Features.Conformance.Models;
 using Microsoft.Health.Fhir.Core.Features.Routing;
@@ -171,6 +172,50 @@ namespace Microsoft.Health.Fhir.Api.UnitTests.Features.Security
 
             await _oidcDiscoveryService.Received(enabled ? 1 : 0)
                 .ResolveEndpointsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        [Trait(Traits.Category, Categories.KeycloakAuthentication)]
+        public async Task GivenANonEntraAuthorityWhoseDiscoveryFails_WhenBuildingCapabilityStatement_ThenOAuthServiceIsListedWithoutEndpointUris()
+        {
+            // Discovery of a non-Entra issuer (for example a Keycloak realm) fails: no fallback endpoint may be advertised.
+            const string keycloakAuthority = "https://keycloak.unit.test/realms/fhir";
+            _securityConfiguration.Enabled = true;
+            _securityConfiguration.EnableAadSmartOnFhirProxy = false;
+            _securityConfiguration.Authentication.Authority = keycloakAuthority;
+            _oidcDiscoveryService.ResolveEndpointsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+                .Returns<(Uri, Uri, string, string)>(x => throw new OpenIdConfigurationException());
+            var logger = new RecordingLogger();
+            var provider = new SecurityProvider(
+                Options.Create(_securityConfiguration),
+                _oidcDiscoveryService,
+                logger,
+                _urlResolver,
+                _modelInfoProvider,
+                Options.Create(_smartIdentityProviderConfiguration));
+
+            var restComponent = new ListedRestComponent()
+            {
+                Mode = ListedCapabilityStatement.ServerMode,
+            };
+
+            var capabilityStatement = new ListedCapabilityStatement();
+            capabilityStatement.Rest.Add(restComponent);
+
+            var builder = Substitute.For<ICapabilityStatementBuilder>();
+            builder
+                .When(x => x.Apply(Arg.Any<Action<ListedCapabilityStatement>>()))
+                .Do(x => x.Arg<Action<ListedCapabilityStatement>>().Invoke(capabilityStatement));
+
+            await provider.BuildAsync(builder, CancellationToken.None);
+
+            Validate(true, restComponent, FhirSpecification.R4, _smartIdentityProviderConfiguration, authorize: null, token: null);
+            string serialized = JArray.FromObject(restComponent.Security.Extension).ToString();
+            Assert.DoesNotContain("/oauth2/v2.0/", serialized, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("keycloak.unit.test", serialized, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(logger.Messages, m => m.Contains("FhirServer:Security:Authentication:Authority", StringComparison.Ordinal));
+            Assert.DoesNotContain(logger.Messages, m => m.Contains("keycloak.unit.test", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(_urlResolver.ReceivedCalls(), c => c.GetMethodInfo().Name == nameof(IUrlResolver.ResolveRouteNameUrl));
         }
 
         [Theory]
@@ -445,6 +490,23 @@ namespace Microsoft.Health.Fhir.Api.UnitTests.Features.Security
 
             var expected = capabilities.ToHashSet();
             Assert.True(actual.SetEquals(expected));
+        }
+
+        private sealed class RecordingLogger : ILogger<SecurityConfiguration>
+        {
+            private readonly List<string> _messages = new();
+
+            public IReadOnlyList<string> Messages => _messages;
+
+            public IDisposable BeginScope<TState>(TState state)
+                where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
+            {
+                _messages.Add(formatter(state, exception) + (exception == null ? string.Empty : " " + exception));
+            }
         }
     }
 }
